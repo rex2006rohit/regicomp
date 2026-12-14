@@ -9,7 +9,23 @@ from pypdf import PdfReader
 from fpdf import FPDF
 
 st.set_page_config(page_title="RegiComp | Schedule M Intelligence", page_icon="💊", layout="wide")
+def get_gemini_client() -> genai.Client | None:
+    key = (
+        st.secrets.get("GEMINI_API_KEY")
+        or st.secrets.get("GOOGLE_API_KEY")
+        or ""
+    ).strip()
+    if not key:
+        st.error("Server API key configured nahi hai. Streamlit Secrets mein GEMINI_API_KEY set karein.")
+        return None
+    return genai.Client(api_key=key)
 
+
+api_key = (
+    st.secrets.get("GEMINI_API_KEY")
+    or st.secrets.get("GOOGLE_API_KEY")
+    or ""
+).strip()
 # Session State Initialization
 for key, default in [
     ("entered_app", False),

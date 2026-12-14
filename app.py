@@ -602,12 +602,7 @@ if st.button("🚀 Launch AI Compliance Scan", type="primary", use_container_wid
     """, unsafe_allow_html=True)
 
     try:
-       resolved_key = (
-            api_key
-            or st.secrets.get("GEMINI_API_KEY")
-            or st.secrets.get("GOOGLE_API_KEY")
-            or ""
-        ).strip()
+      resolved_key = (api_key or st.secrets.get("GEMINI_API_KEY") or st.secrets.get("GOOGLE_API_KEY") or "").strip()
         if not resolved_key:
             st.error("API key nahi mili. Streamlit Cloud Secrets mein GEMINI_API_KEY check karein.")
             st.stop()

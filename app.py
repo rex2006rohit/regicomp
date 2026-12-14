@@ -750,7 +750,16 @@ if st.session_state.audit_data:
             with st.chat_message("user"):
                 st.markdown(user_q)
             with st.chat_message("assistant"):
-                client = genai.Client(api_key=api_key)
+                resolved_key = (
+                api_key
+                or st.secrets.get("GEMINI_API_KEY")
+                or st.secrets.get("GOOGLE_API_KEY")
+                or ""
+            ).strip()
+            if not resolved_key:
+                st.error("API key nahi mili. Streamlit Cloud Secrets mein GEMINI_API_KEY check karein.")
+                st.stop()
+            client = genai.Client(api_key=resolved_key)
                 ans = client.models.generate_content(
                     model="gemini-3.5-flash-lite",
                     contents=f"You are a Senior CDSCO Drug Inspector in India. Answer based on this SOP:\n{st.session_state.audited_doc[:8000]}\nQuestion: {user_q}"

@@ -603,7 +603,6 @@ if st.button("🚀 Launch AI Compliance Scan", type="primary", use_container_wid
 
     try:
       client = genai.Client(api_key=(api_key or st.secrets.get("GEMINI_API_KEY") or st.secrets.get("GOOGLE_API_KEY") or "").strip())
-        client = genai.Client(api_key=resolved_key)
         prompt = f"""
         You are a Chief CDSCO Regulatory Auditor in India, expert in Revised Schedule M (2023) and ICH Q9.
         Audit the document strictly (Scope: {module}). Return ONLY valid JSON (no markdown fences) in this schema:

@@ -40,20 +40,35 @@ def resolve_gemini_api_key(manual_key: str = "") -> str:
     return (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
 
 
+# Verified models only (avoids 404 on deprecated/unavailable models)
 MODEL_CANDIDATES = [
     "gemini-3.5-flash-lite",
+    "gemini-2.5-flash-lite",
 ]
 
 
 def is_transient_error(exc: Exception) -> bool:
     msg = str(exc).upper()
-    return any(code in msg for code in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "DEADLINE_EXCEEDED", "INTERNAL"))
+    return any(
+        code in msg
+        for code in (
+            "503",
+            "UNAVAILABLE",
+            "429",
+            "RESOURCE_EXHAUSTED",
+            "DEADLINE_EXCEEDED",
+            "INTERNAL",
+            "500",
+            "502",
+            "504",
+        )
+    )
 
 
 def generate_content_resilient(client: genai.Client, contents: str, status_callback=None) -> str:
     last_exc = None
     for model_name in MODEL_CANDIDATES:
-        for attempt in range(1, 5):
+        for attempt in range(1, 4):
             try:
                 if status_callback:
                     status_callback(model_name, attempt)
@@ -66,8 +81,45 @@ def generate_content_resilient(client: genai.Client, contents: str, status_callb
                 last_exc = exc
                 if not is_transient_error(exc):
                     raise
-                time.sleep(min(6.0, 1.2 * attempt))
-    raise last_exc if last_exc else RuntimeError("Gemini model temporarily unavailable.")
+                time.sleep(min(5.0, 1.2 * attempt))
+    raise last_exc if last_exc else RuntimeError("Gemini models temporarily unavailable.")
+
+
+def parse_and_normalize_audit(raw_text: str) -> dict:
+    cleaned = raw_text.strip()
+    if cleaned.startswith("```"):
+        parts = cleaned.split("```")
+        cleaned = parts[1] if len(parts) > 1 else cleaned
+        if cleaned.startswith("json"):
+            cleaned = cleaned[4:]
+    data = json.loads(cleaned.strip())
+
+    score = max(0, min(100, int(data.get("compliance_score", 0))))
+    data["compliance_score"] = score
+
+    pillars = data.get("pillar_scores", {})
+    if isinstance(pillars, dict):
+        data["pillar_scores"] = {k: max(0, min(100, int(v))) for k, v in pillars.items()}
+    else:
+        data["pillar_scores"] = {}
+
+    normalized_gaps = []
+    for g in data.get("gaps", []) if isinstance(data.get("gaps"), list) else []:
+        risk = str(g.get("risk", "Medium")).capitalize()
+        if risk not in ("High", "Medium", "Low"):
+            risk = "Medium"
+        rpn = max(1, min(125, int(g.get("rpn", 45))))
+        normalized_gaps.append({
+            "clause": str(g.get("clause", "Revised Schedule M")),
+            "gap": str(g.get("gap", "")),
+            "risk": risk,
+            "rpn": rpn,
+            "owner": str(g.get("owner", "QA")),
+            "timeline": str(g.get("timeline", "Short-Term (30 Days)")),
+            "capa": str(g.get("capa", "")),
+        })
+    data["gaps"] = normalized_gaps
+    return data
 
 
 SOP_AUDIT_LENS_SVG = """<svg class="shield-svg" width="90" height="90" viewBox="0 0 48 48" fill="none"><path d="M10 6H25L32 13V37C32 38.6569 30.6569 40 29 40H10C8.34315 40 7 38.6569 7 37V9C7 7.34315 8.34315 6 10 6Z" fill="rgba(251, 113, 133, 0.16)" stroke="#fb7185" stroke-width="2.4" stroke-linejoin="round"/><path d="M25 6V13H32" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="16" x2="21" y2="16" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="21.5" x2="20" y2="21.5" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="27" x2="18" y2="27" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="29" r="8.5" fill="#191115" stroke="#fda4af" stroke-width="2.4"/><circle cx="30" cy="29" r="8.5" fill="rgba(244, 63, 94, 0.22)"/><path d="M26.5 29.2L29 31.7L34 26.5" stroke="#fde2dc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="36.2" y1="35.2" x2="42" y2="41" stroke="#fda4af" stroke-width="2.8" stroke-linecap="round"/></svg>"""
@@ -752,7 +804,9 @@ if st.button("🚀 Launch AI Compliance Scan", type="primary", use_container_wid
         client = genai.Client(api_key=resolved_key)
         prompt = f"""
         You are a Chief CDSCO Regulatory Auditor in India, expert in Revised Schedule M (2023) and ICH Q9.
-        Audit the document strictly (Scope: {module}). Return ONLY valid JSON (no markdown fences) in this schema:
+        Audit the document strictly against exact Revised Schedule M (2023) and ICH Q9 requirements (Scope: {module}).
+        Do not invent non-existent clauses; cite accurate Revised Schedule M / ICH Q9 / ALCOA+ principles and realistic RPN (1-125 = Severity x Probability x Detectability).
+        Return ONLY valid JSON (no markdown fences) in this schema:
         {{
             "compliance_status": "Compliant" | "Partially Compliant" | "Non-Compliant",
             "compliance_score": <int 0-100>,
@@ -768,8 +822,8 @@ if st.button("🚀 Launch AI Compliance Scan", type="primary", use_container_wid
             }},
             "gaps": [
                 {{
-                    "clause": "<Revised Schedule M Clause>",
-                    "gap": "<Clear observation>",
+                    "clause": "<Revised Schedule M / ICH Q9 Clause>",
+                    "gap": "<Clear observation grounded in document text>",
                     "risk": "High" | "Medium" | "Low",
                     "rpn": <int 1-125>,
                     "owner": "<QA / Production / Warehouse / Engineering>",
@@ -783,11 +837,7 @@ if st.button("🚀 Launch AI Compliance Scan", type="primary", use_container_wid
         {doc_text[:15000]}
         """
         raw = generate_content_resilient(client, prompt, status_callback=render_scan_status)
-        if raw.startswith("```"):
-            raw = raw.split("```")[1]
-            if raw.startswith("json"):
-                raw = raw[4:]
-        st.session_state.audit_data = json.loads(raw.strip())
+        st.session_state.audit_data = parse_and_normalize_audit(raw)
         scan_box.empty()
         st.markdown(
             f'<div class="qa-verified-banner">'
@@ -895,7 +945,7 @@ if st.session_state.audit_data:
                 client = genai.Client(api_key=resolved_qa_key)
                 ans = generate_content_resilient(
                     client,
-                    f"You are a Senior CDSCO Drug Inspector in India. Answer based on this SOP:\n{st.session_state.audited_doc[:8000]}\nQuestion: {user_q}"
+                    f"You are a Senior CDSCO Drug Inspector in India. Answer accurately and concisely based on Revised Schedule M (2023), ICH Q9, and this SOP:\n{st.session_state.audited_doc[:8000]}\nQuestion: {user_q}"
                 )
                 st.markdown(ans)
                 st.session_state.inspector_chat.append({"role": "assistant", "content": ans})

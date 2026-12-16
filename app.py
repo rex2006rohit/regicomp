@@ -40,9 +40,9 @@ def resolve_gemini_api_key(manual_key: str = "") -> str:
     return (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
 
 
-SOP_AUDIT_LENS_SVG = """<svg class="shield-svg" width="84" height="84" viewBox="0 0 48 48" fill="none"><path d="M10 7H25L32 14V37C32 38.6569 30.6569 40 29 40H10C8.34315 40 7 38.6569 7 37V10C7 8.34315 8.34315 7 10 7Z" fill="rgba(251, 113, 133, 0.14)" stroke="#fb7185" stroke-width="2.4" stroke-linejoin="round"/><path d="M25 7V14H32" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="16" x2="21" y2="16" stroke="#f5d0c5" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="21.5" x2="20" y2="21.5" stroke="#f5d0c5" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="27" x2="19" y2="27" stroke="#f5d0c5" stroke-width="2" stroke-linecap="round"/><circle cx="30.5" cy="29.5" r="7.5" fill="#140c10" stroke="#ff8fa3" stroke-width="2.5"/><circle cx="30.5" cy="29.5" r="7.5" fill="rgba(244, 63, 94, 0.22)"/><line x1="36" y1="35" x2="41.5" y2="40.5" stroke="#ff8fa3" stroke-width="2.8" stroke-linecap="round"/></svg>"""
+SOP_AUDIT_LENS_SVG = """<svg class="shield-svg" width="90" height="90" viewBox="0 0 48 48" fill="none"><path d="M10 6H25L32 13V37C32 38.6569 30.6569 40 29 40H10C8.34315 40 7 38.6569 7 37V9C7 7.34315 8.34315 6 10 6Z" fill="rgba(251, 113, 133, 0.16)" stroke="#fb7185" stroke-width="2.4" stroke-linejoin="round"/><path d="M25 6V13H32" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="16" x2="21" y2="16" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="21.5" x2="20" y2="21.5" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="27" x2="18" y2="27" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="29" r="8.5" fill="#191216" stroke="#fda4af" stroke-width="2.4"/><circle cx="30" cy="29" r="8.5" fill="rgba(244, 63, 94, 0.22)"/><path d="M26.5 29.2L29 31.7L34 26.5" stroke="#fdba74" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="36.2" y1="35.2" x2="42" y2="41" stroke="#fda4af" stroke-width="2.8" stroke-linecap="round"/></svg>"""
 
-# Global Cinematic CSS — Warm Charcoal-Plum & Crisp Coral (Zero Blue)
+# Global Cinematic CSS — Warm Charcoal-Plum & Crisp Coral (Zero Blue Anywhere)
 st.markdown(textwrap.dedent("""
 <style>
 [data-testid="stAppViewContainer"] {
@@ -61,6 +61,21 @@ button[kind="headerNoPadding"],
 header[data-testid="stHeader"] {
     top: 8px !important;
     background: transparent !important;
+}
+[data-testid="stSidebar"] {
+    background: #140C10 !important;
+    border-right: 1px solid #3B232E !important;
+}
+[data-testid="stAlert"] {
+    background: rgba(25, 18, 22, 0.92) !important;
+    border: 1px solid #fb7185 !important;
+    color: #fff5f5 !important;
+}
+button[kind="primary"] {
+    background: linear-gradient(90deg, #e11d48, #fb7185) !important;
+    border: none !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
 }
 @keyframes gradientMove {
     0% { background-position: 0% 50%; }
@@ -133,6 +148,18 @@ header[data-testid="stHeader"] {
     margin-top: 10px;
     margin-bottom: 24px;
     transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.intro-badge-wrap {
+    width: 112px;
+    height: 112px;
+    margin: 14px auto 12px auto;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(251,113,133,0.18) 0%, rgba(25,18,22,0.92) 72%);
+    border: 1.5px solid rgba(251, 113, 133, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 28px rgba(251, 113, 133, 0.22);
 }
 .intro-title {
     font-size: 44px;
@@ -271,15 +298,15 @@ if not st.session_state.entered_app:
     intro_html = (
         '<div class="intro-container">'
         '<div class="live-pill"><span class="live-dot"></span> NATIONAL PHARMA INNOVATION SUITE • CDSCO REVISED SCHEDULE M (2023)</div>'
-        f'<div style="margin: 12px 0; display: flex; justify-content: center;">{SOP_AUDIT_LENS_SVG}</div>'
+        f'<div class="intro-badge-wrap">{SOP_AUDIT_LENS_SVG}</div>'
         '<div class="intro-title">RegiComp</div>'
         '<div class="intro-sub">'
         'Next-Generation Autonomous Pharmaceutical Regulatory Compliance Engine.<br>'
         'Audit SOPs &amp; BMRs against <b>Revised Schedule M (2023)</b>, calculate <b>ICH Q9 RPN Risk Scores</b>, and generate <b>Boardroom QA Reports</b> in seconds.'
         '</div>'
         '<div class="intro-grid">'
+        '<div class="intro-pill">📄 SOP &amp; BMR Clause Audit</div>'
         '<div class="intro-pill">🕸️ 6-Pillar Radar Analytics</div>'
-        '<div class="intro-pill">⚖️ Auto-Fix Compliant SOPs</div>'
         '<div class="intro-pill">🕵️ Live CDSCO Inspector AI</div>'
         '<div class="intro-pill">📥 Boardroom QA PDF Export</div>'
         '</div>'

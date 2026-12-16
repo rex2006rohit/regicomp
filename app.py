@@ -42,8 +42,6 @@ def resolve_gemini_api_key(manual_key: str = "") -> str:
 
 MODEL_CANDIDATES = [
     "gemini-3.5-flash-lite",
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
 ]
 
 
@@ -55,7 +53,7 @@ def is_transient_error(exc: Exception) -> bool:
 def generate_content_resilient(client: genai.Client, contents: str, status_callback=None) -> str:
     last_exc = None
     for model_name in MODEL_CANDIDATES:
-        for attempt in range(1, 3):
+        for attempt in range(1, 5):
             try:
                 if status_callback:
                     status_callback(model_name, attempt)
@@ -68,8 +66,8 @@ def generate_content_resilient(client: genai.Client, contents: str, status_callb
                 last_exc = exc
                 if not is_transient_error(exc):
                     raise
-                time.sleep(1.5 * attempt)
-    raise last_exc if last_exc else RuntimeError("All Gemini models temporarily unavailable.")
+                time.sleep(min(6.0, 1.2 * attempt))
+    raise last_exc if last_exc else RuntimeError("Gemini model temporarily unavailable.")
 
 
 SOP_AUDIT_LENS_SVG = """<svg class="shield-svg" width="90" height="90" viewBox="0 0 48 48" fill="none"><path d="M10 6H25L32 13V37C32 38.6569 30.6569 40 29 40H10C8.34315 40 7 38.6569 7 37V9C7 7.34315 8.34315 6 10 6Z" fill="rgba(251, 113, 133, 0.16)" stroke="#fb7185" stroke-width="2.4" stroke-linejoin="round"/><path d="M25 6V13H32" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="16" x2="21" y2="16" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="21.5" x2="20" y2="21.5" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="27" x2="18" y2="27" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="29" r="8.5" fill="#191115" stroke="#fda4af" stroke-width="2.4"/><circle cx="30" cy="29" r="8.5" fill="rgba(244, 63, 94, 0.22)"/><path d="M26.5 29.2L29 31.7L34 26.5" stroke="#fde2dc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="36.2" y1="35.2" x2="42" y2="41" stroke="#fda4af" stroke-width="2.8" stroke-linecap="round"/></svg>"""

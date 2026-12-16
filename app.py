@@ -1,17 +1,16 @@
+import datetime
 import json
 import math
-import random
 import os
-import datetime
+import random
 import textwrap
-import streamlit as st
+from fpdf import FPDF
 from google import genai
 from pypdf import PdfReader
-from fpdf import FPDF
+import streamlit as st
 
 st.set_page_config(page_title="RegiComp | Schedule M Intelligence", page_icon="💊", layout="wide")
 
-# Session State Initialization
 for key, default in [
     ("entered_app", False),
     ("sop_text", ""),
@@ -42,7 +41,6 @@ def resolve_gemini_api_key(manual_key: str = "") -> str:
 
 SOP_AUDIT_LENS_SVG = """<svg class="shield-svg" width="90" height="90" viewBox="0 0 48 48" fill="none"><path d="M10 6H25L32 13V37C32 38.6569 30.6569 40 29 40H10C8.34315 40 7 38.6569 7 37V9C7 7.34315 8.34315 6 10 6Z" fill="rgba(251, 113, 133, 0.16)" stroke="#fb7185" stroke-width="2.4" stroke-linejoin="round"/><path d="M25 6V13H32" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="16" x2="21" y2="16" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="21.5" x2="20" y2="21.5" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="27" x2="18" y2="27" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="29" r="8.5" fill="#191115" stroke="#fda4af" stroke-width="2.4"/><circle cx="30" cy="29" r="8.5" fill="rgba(244, 63, 94, 0.22)"/><path d="M26.5 29.2L29 31.7L34 26.5" stroke="#fde2dc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="36.2" y1="35.2" x2="42" y2="41" stroke="#fda4af" stroke-width="2.8" stroke-linecap="round"/></svg>"""
 
-# Global Cinematic CSS — Deep Charcoal-Plum & Crisp Coral (Professional Finish)
 st.markdown(textwrap.dedent("""
 <style>
 [data-testid="stAppViewContainer"] {
@@ -356,9 +354,6 @@ button[kind="secondary"]:hover {
 </style>
 """), unsafe_allow_html=True)
 
-# ==========================================================
-# 1. FULL-SCREEN CINEMATIC INTRO / LANDING PAGE
-# ==========================================================
 if not st.session_state.entered_app:
     st.markdown("<style>[data-testid='stSidebar'] {display: none;}</style>", unsafe_allow_html=True)
 
@@ -404,9 +399,6 @@ if not st.session_state.entered_app:
 
     st.stop()
 
-# ==========================================================
-# 2. MAIN COMPLIANCE WORKSPACE (PURE SMOOTH FADE)
-# ==========================================================
 st.markdown('<div class="smooth-fade-in">', unsafe_allow_html=True)
 
 hero_html = (
@@ -666,7 +658,6 @@ def create_boardroom_pdf(data, module_name, facility_name, doc_title, report_id)
     return pdf.output(dest="S").encode("latin-1")
 
 
-# Sidebar
 with st.sidebar:
     if st.button("🏠 Replay Intro Screen", use_container_width=True):
         st.session_state.entered_app = False
@@ -692,7 +683,6 @@ with st.sidebar:
     if st.button("🟢 Load Compliant SOP (Audit Ready)", use_container_width=True):
         st.session_state.sop_text = DEMO_SOPS["compliant"]
 
-# Main Input
 st.markdown('<div class="smooth-fade-delay-2">', unsafe_allow_html=True)
 c1, c2 = st.columns([1, 1.6])
 with c1:
@@ -700,7 +690,6 @@ with c1:
 with c2:
     manual_text = st.text_area("✍️ SOP / Document Text (ya sidebar se Demo load karo):", value=st.session_state.sop_text, height=150)
 
-# Animated Run Audit
 if st.button("🚀 Launch AI Compliance Scan", type="primary", use_container_width=True):
     resolved_key = resolve_gemini_api_key(api_key)
     if not resolved_key:
@@ -794,7 +783,6 @@ if st.button("🚀 Launch AI Compliance Scan", type="primary", use_container_wid
 
 st.markdown('</div>', unsafe_allow_html=True)
 
-# Dashboard Display
 if st.session_state.audit_data:
     st.markdown('<div class="smooth-fade-delay-3">', unsafe_allow_html=True)
     data = st.session_state.audit_data

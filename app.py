@@ -39,6 +39,20 @@ def resolve_gemini_api_key(manual_key: str = "") -> str:
     return (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
 
 
+SOP_AUDIT_LENS_SVG = """
+<svg class="shield-svg" width="84" height="84" viewBox="0 0 48 48" fill="none">
+    <path d="M10 7H25L32 14V37C32 38.6569 30.6569 40 29 40H10C8.34315 40 7 38.6569 7 37V10C7 8.34315 8.34315 7 10 7Z"
+          fill="rgba(45, 212, 191, 0.14)" stroke="#2dd4bf" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M25 7V14H32" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="12" y1="16" x2="21" y2="16" stroke="#99f6e4" stroke-width="2" stroke-linecap="round"/>
+    <line x1="12" y1="21.5" x2="20" y2="21.5" stroke="#99f6e4" stroke-width="2" stroke-linecap="round"/>
+    <line x1="12" y1="27" x2="19" y2="27" stroke="#99f6e4" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="30.5" cy="29.5" r="7.5" fill="#0b0d17" stroke="#fb7185" stroke-width="2.5"/>
+    <circle cx="30.5" cy="29.5" r="7.5" fill="rgba(251, 113, 133, 0.18)"/>
+    <line x1="36" y1="35" x2="41.5" y2="40.5" stroke="#fb7185" stroke-width="2.8" stroke-linecap="round"/>
+</svg>
+"""
+
 # Global Cinematic CSS — Royal Indigo & Crisp Coral Theme
 st.markdown("""
 <style>
@@ -265,15 +279,11 @@ header[data-testid="stHeader"] {
 if not st.session_state.entered_app:
     st.markdown("<style>[data-testid='stSidebar'] {display: none;}</style>", unsafe_allow_html=True)
 
-    st.markdown("""
+    st.markdown(f"""
     <div class="intro-container">
         <div class="live-pill"><span class="live-dot"></span> NATIONAL PHARMA INNOVATION SUITE • CDSCO REVISED SCHEDULE M (2023)</div>
-        <div style="margin: 12px 0;">
-            <svg class="shield-svg" width="88" height="88" viewBox="0 0 100 100" fill="none">
-                <path d="M50 8L86 22V50C86 72 70 86 50 94C30 86 14 72 14 50V22L50 8Z" fill="rgba(251,113,133,0.18)" stroke="#fb7185" stroke-width="3"/>
-                <rect x="44" y="32" width="12" height="36" rx="3" fill="#2dd4bf"/>
-                <rect x="32" y="44" width="36" height="12" rx="3" fill="#2dd4bf"/>
-            </svg>
+        <div style="margin: 12px 0; display: flex; justify-content: center;">
+            {SOP_AUDIT_LENS_SVG}
         </div>
         <div class="intro-title">RegiComp</div>
         <div class="intro-sub">
@@ -324,18 +334,14 @@ if not st.session_state.entered_app:
 # ==========================================================
 st.markdown('<div class="smooth-fade-in">', unsafe_allow_html=True)
 
-st.markdown("""
+st.markdown(f"""
 <div class="hero-wrap smooth-fade-delay-1">
     <div>
         <div class="live-pill"><span class="live-dot"></span> LIVE REGULATORY ENGINE • REVISED SCHEDULE M (2023) & ICH Q9</div>
         <div class="hero-title">RegiComp — Pharmaceutical Compliance Suite</div>
         <div class="hero-sub">Autonomous GMP Gap Detection, ICH Q9 RPN Risk Engine, 6-Pillar Radar Analytics & Boardroom Audit Reporting</div>
     </div>
-    <svg class="shield-svg" width="76" height="76" viewBox="0 0 100 100" fill="none">
-        <path d="M50 8L86 22V50C86 72 70 86 50 94C30 86 14 72 14 50V22L50 8Z" fill="rgba(251,113,133,0.18)" stroke="#fb7185" stroke-width="3"/>
-        <rect x="44" y="32" width="12" height="36" rx="3" fill="#2dd4bf"/>
-        <rect x="32" y="44" width="36" height="12" rx="3" fill="#2dd4bf"/>
-    </svg>
+    {SOP_AUDIT_LENS_SVG}
 </div>
 """, unsafe_allow_html=True)
 

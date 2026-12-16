@@ -3,6 +3,7 @@ import math
 import random
 import os
 import datetime
+import textwrap
 import streamlit as st
 from google import genai
 from pypdf import PdfReader
@@ -39,22 +40,10 @@ def resolve_gemini_api_key(manual_key: str = "") -> str:
     return (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
 
 
-SOP_AUDIT_LENS_SVG = """
-<svg class="shield-svg" width="84" height="84" viewBox="0 0 48 48" fill="none">
-    <path d="M10 7H25L32 14V37C32 38.6569 30.6569 40 29 40H10C8.34315 40 7 38.6569 7 37V10C7 8.34315 8.34315 7 10 7Z"
-          fill="rgba(45, 212, 191, 0.14)" stroke="#2dd4bf" stroke-width="2.4" stroke-linejoin="round"/>
-    <path d="M25 7V14H32" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <line x1="12" y1="16" x2="21" y2="16" stroke="#99f6e4" stroke-width="2" stroke-linecap="round"/>
-    <line x1="12" y1="21.5" x2="20" y2="21.5" stroke="#99f6e4" stroke-width="2" stroke-linecap="round"/>
-    <line x1="12" y1="27" x2="19" y2="27" stroke="#99f6e4" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="30.5" cy="29.5" r="7.5" fill="#0b0d17" stroke="#fb7185" stroke-width="2.5"/>
-    <circle cx="30.5" cy="29.5" r="7.5" fill="rgba(251, 113, 133, 0.18)"/>
-    <line x1="36" y1="35" x2="41.5" y2="40.5" stroke="#fb7185" stroke-width="2.8" stroke-linecap="round"/>
-</svg>
-"""
+SOP_AUDIT_LENS_SVG = """<svg class="shield-svg" width="84" height="84" viewBox="0 0 48 48" fill="none"><path d="M10 7H25L32 14V37C32 38.6569 30.6569 40 29 40H10C8.34315 40 7 38.6569 7 37V10C7 8.34315 8.34315 7 10 7Z" fill="rgba(45, 212, 191, 0.14)" stroke="#2dd4bf" stroke-width="2.4" stroke-linejoin="round"/><path d="M25 7V14H32" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="16" x2="21" y2="16" stroke="#99f6e4" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="21.5" x2="20" y2="21.5" stroke="#99f6e4" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="27" x2="19" y2="27" stroke="#99f6e4" stroke-width="2" stroke-linecap="round"/><circle cx="30.5" cy="29.5" r="7.5" fill="#0b0d17" stroke="#fb7185" stroke-width="2.5"/><circle cx="30.5" cy="29.5" r="7.5" fill="rgba(251, 113, 133, 0.18)"/><line x1="36" y1="35" x2="41.5" y2="40.5" stroke="#fb7185" stroke-width="2.8" stroke-linecap="round"/></svg>"""
 
 # Global Cinematic CSS — Royal Indigo & Crisp Coral Theme
-st.markdown("""
+st.markdown(textwrap.dedent("""
 <style>
 [data-testid="stAppViewContainer"] {
     background: radial-gradient(circle at top right, #1E1B4B 0%, #0B0D17 55%, #090B14 100%);
@@ -271,7 +260,7 @@ header[data-testid="stHeader"] {
 .qa-ring { transform-origin: 24px 24px; animation: qaRingSpin 8s linear infinite; }
 .qa-check { stroke-dasharray: 60; stroke-dashoffset: 60; animation: qaDrawCheck 0.8s ease-out 0.2s forwards; }
 </style>
-""", unsafe_allow_html=True)
+"""), unsafe_allow_html=True)
 
 # ==========================================================
 # 1. FULL-SCREEN CINEMATIC INTRO / LANDING PAGE
@@ -279,25 +268,24 @@ header[data-testid="stHeader"] {
 if not st.session_state.entered_app:
     st.markdown("<style>[data-testid='stSidebar'] {display: none;}</style>", unsafe_allow_html=True)
 
-    st.markdown(f"""
-    <div class="intro-container">
-        <div class="live-pill"><span class="live-dot"></span> NATIONAL PHARMA INNOVATION SUITE • CDSCO REVISED SCHEDULE M (2023)</div>
-        <div style="margin: 12px 0; display: flex; justify-content: center;">
-            {SOP_AUDIT_LENS_SVG}
-        </div>
-        <div class="intro-title">RegiComp</div>
-        <div class="intro-sub">
-            Next-Generation Autonomous Pharmaceutical Regulatory Compliance Engine.<br>
-            Audit SOPs & BMRs against <b>Revised Schedule M (2023)</b>, calculate <b>ICH Q9 RPN Risk Scores</b>, and generate <b>Boardroom QA Reports</b> in seconds.
-        </div>
-        <div class="intro-grid">
-            <div class="intro-pill">🕸️ 6-Pillar Radar Analytics</div>
-            <div class="intro-pill">⚖️ Auto-Fix Compliant SOPs</div>
-            <div class="intro-pill">🕵️ Live CDSCO Inspector AI</div>
-            <div class="intro-pill">📥 Boardroom QA PDF Export</div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    intro_html = (
+        '<div class="intro-container">'
+        '<div class="live-pill"><span class="live-dot"></span> NATIONAL PHARMA INNOVATION SUITE • CDSCO REVISED SCHEDULE M (2023)</div>'
+        f'<div style="margin: 12px 0; display: flex; justify-content: center;">{SOP_AUDIT_LENS_SVG}</div>'
+        '<div class="intro-title">RegiComp</div>'
+        '<div class="intro-sub">'
+        'Next-Generation Autonomous Pharmaceutical Regulatory Compliance Engine.<br>'
+        'Audit SOPs &amp; BMRs against <b>Revised Schedule M (2023)</b>, calculate <b>ICH Q9 RPN Risk Scores</b>, and generate <b>Boardroom QA Reports</b> in seconds.'
+        '</div>'
+        '<div class="intro-grid">'
+        '<div class="intro-pill">🕸️ 6-Pillar Radar Analytics</div>'
+        '<div class="intro-pill">⚖️ Auto-Fix Compliant SOPs</div>'
+        '<div class="intro-pill">🕵️ Live CDSCO Inspector AI</div>'
+        '<div class="intro-pill">📥 Boardroom QA PDF Export</div>'
+        '</div>'
+        '</div>'
+    )
+    st.markdown(intro_html, unsafe_allow_html=True)
 
     if os.path.exists("promo.mp4"):
         _, v_col, _ = st.columns([1, 2.2, 1])
@@ -313,15 +301,8 @@ if not st.session_state.entered_app:
     with b_col:
         if st.button("🚀 Enter RegiComp Workspace", type="primary", use_container_width=True):
             st.markdown(
-                """
-                <script>
-                const intro = window.parent.document.querySelector('.intro-container');
-                if (intro) {
-                    intro.style.opacity = '0';
-                    intro.style.transform = 'translateY(-6px)';
-                }
-                </script>
-                """,
+                '<script>const intro = window.parent.document.querySelector(".intro-container");'
+                'if (intro) { intro.style.opacity = "0"; intro.style.transform = "translateY(-6px)"; }</script>',
                 unsafe_allow_html=True,
             )
             st.session_state.entered_app = True
@@ -334,16 +315,17 @@ if not st.session_state.entered_app:
 # ==========================================================
 st.markdown('<div class="smooth-fade-in">', unsafe_allow_html=True)
 
-st.markdown(f"""
-<div class="hero-wrap smooth-fade-delay-1">
-    <div>
-        <div class="live-pill"><span class="live-dot"></span> LIVE REGULATORY ENGINE • REVISED SCHEDULE M (2023) & ICH Q9</div>
-        <div class="hero-title">RegiComp — Pharmaceutical Compliance Suite</div>
-        <div class="hero-sub">Autonomous GMP Gap Detection, ICH Q9 RPN Risk Engine, 6-Pillar Radar Analytics & Boardroom Audit Reporting</div>
-    </div>
-    {SOP_AUDIT_LENS_SVG}
-</div>
-""", unsafe_allow_html=True)
+hero_html = (
+    '<div class="hero-wrap smooth-fade-delay-1">'
+    '<div>'
+    '<div class="live-pill"><span class="live-dot"></span> LIVE REGULATORY ENGINE • REVISED SCHEDULE M (2023) &amp; ICH Q9</div>'
+    '<div class="hero-title">RegiComp — Pharmaceutical Compliance Suite</div>'
+    '<div class="hero-sub">Autonomous GMP Gap Detection, ICH Q9 RPN Risk Engine, 6-Pillar Radar Analytics &amp; Boardroom Audit Reporting</div>'
+    '</div>'
+    f'{SOP_AUDIT_LENS_SVG}'
+    '</div>'
+)
+st.markdown(hero_html, unsafe_allow_html=True)
 
 DEMO_SOPS = {
     "faulty": """SOP: Raw Material Warehouse Storage (SOP-WH-01)
@@ -383,18 +365,18 @@ def render_gauge(score):
     color = "#2dd4bf" if score >= 80 else ("#fb7185" if score >= 50 else "#f43f5e")
     circ = 2 * 3.14159 * 54
     offset = circ * (1 - score / 100)
-    return f"""
-    <div class="kpi-card">
-        <svg width="122" height="122" viewBox="0 0 140 140" style="margin:auto;">
-            <circle cx="70" cy="70" r="54" stroke="#2a3052" stroke-width="12" fill="none"/>
-            <circle cx="70" cy="70" r="54" stroke="{color}" stroke-width="12" fill="none"
-                    stroke-dasharray="{circ}" stroke-dashoffset="{offset}"
-                    stroke-linecap="round" transform="rotate(-90 70 70)"/>
-            <text x="70" y="76" text-anchor="middle" fill="white" font-size="26" font-weight="900">{score}%</text>
-        </svg>
-        <div class="kpi-label" style="margin-top:4px;">COMPLIANCE INDEX</div>
-    </div>
-    """
+    return (
+        f'<div class="kpi-card">'
+        f'<svg width="122" height="122" viewBox="0 0 140 140" style="margin:auto;">'
+        f'<circle cx="70" cy="70" r="54" stroke="#2a3052" stroke-width="12" fill="none"/>'
+        f'<circle cx="70" cy="70" r="54" stroke="{color}" stroke-width="12" fill="none"'
+        f' stroke-dasharray="{circ}" stroke-dashoffset="{offset}"'
+        f' stroke-linecap="round" transform="rotate(-90 70 70)"/>'
+        f'<text x="70" y="76" text-anchor="middle" fill="white" font-size="26" font-weight="900">{score}%</text>'
+        f'</svg>'
+        f'<div class="kpi-label" style="margin-top:4px;">COMPLIANCE INDEX</div>'
+        f'</div>'
+    )
 
 
 def render_radar_svg(pillars):
@@ -423,16 +405,16 @@ def render_radar_svg(pillars):
         data_pts.append(f"{px:.1f},{py:.1f}")
         dots_svg += f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4.5" fill="#fb7185" stroke="white" stroke-width="1.5"/>'
 
-    return f"""
-    <div style="background:#13172a; border:1px solid #2a3052; border-radius:14px; padding:12px; text-align:center;">
-        <svg width="300" height="290" viewBox="0 0 300 290">
-            {grid_svg}
-            {axes_svg}
-            <polygon points="{" ".join(data_pts)}" fill="rgba(251, 113, 133, 0.28)" stroke="#fb7185" stroke-width="2.5"/>
-            {dots_svg}
-        </svg>
-    </div>
-    """
+    return (
+        f'<div style="background:#13172a; border:1px solid #2a3052; border-radius:14px; padding:12px; text-align:center;">'
+        f'<svg width="300" height="290" viewBox="0 0 300 290">'
+        f'{grid_svg}'
+        f'{axes_svg}'
+        f'<polygon points="{" ".join(data_pts)}" fill="rgba(251, 113, 133, 0.28)" stroke="#fb7185" stroke-width="2.5"/>'
+        f'{dots_svg}'
+        f'</svg>'
+        f'</div>'
+    )
 
 
 class AuditReportPDF(FPDF):
@@ -647,12 +629,13 @@ if st.button("🚀 Launch AI Compliance Scan", type="primary", use_container_wid
     st.session_state.report_id = f"RC-2026-{random.randint(1000, 9999)}"
 
     scan_box = st.empty()
-    scan_box.markdown("""
-    <div style="background:#13172a; border:1px solid #fb7185; border-radius:12px; padding:16px; color:#fda4af;">
-        <b>⚡ RegiComp Neural Scanner Active...</b> Mapping clauses against CDSCO Revised Schedule M (2023) & ICH Q9 RPN Matrix...
-        <div class="scanner-bar"><div class="scanner-glow"></div></div>
-    </div>
-    """, unsafe_allow_html=True)
+    scan_box.markdown(
+        '<div style="background:#13172a; border:1px solid #fb7185; border-radius:12px; padding:16px; color:#fda4af;">'
+        '<b>⚡ RegiComp Neural Scanner Active...</b> Mapping clauses against CDSCO Revised Schedule M (2023) &amp; ICH Q9 RPN Matrix...'
+        '<div class="scanner-bar"><div class="scanner-glow"></div></div>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
 
     try:
         client = genai.Client(api_key=resolved_key)
@@ -696,20 +679,21 @@ if st.button("🚀 Launch AI Compliance Scan", type="primary", use_container_wid
                 raw = raw[4:]
         st.session_state.audit_data = json.loads(raw.strip())
         scan_box.empty()
-        st.markdown(f"""
-        <div class="qa-verified-banner">
-            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-                <circle class="qa-ring" cx="24" cy="24" r="20" stroke="#fb7185" stroke-width="2" stroke-dasharray="6 4"/>
-                <circle cx="24" cy="24" r="15" fill="rgba(45,212,191,0.16)"/>
-                <path class="qa-check" d="M16 24.5L21.5 30L32.5 18" stroke="#2dd4bf" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <div>
-                <div style="color:#fda4af; font-size:12px; font-weight:800; letter-spacing:1px;">GMP REGULATORY ENGINE • AUDIT VERIFIED</div>
-                <div style="color:#ffffff; font-size:16px; font-weight:700; margin-top:2px;">Revised Schedule M & ICH Q9 Scan Complete</div>
-                <div style="color:#a5b4fc; font-size:12px;">Official Report ID: <b>{st.session_state.report_id}</b> | Ready for QA Head Sign-Off</div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(
+            f'<div class="qa-verified-banner">'
+            f'<svg width="48" height="48" viewBox="0 0 48 48" fill="none">'
+            f'<circle class="qa-ring" cx="24" cy="24" r="20" stroke="#fb7185" stroke-width="2" stroke-dasharray="6 4"/>'
+            f'<circle cx="24" cy="24" r="15" fill="rgba(45,212,191,0.16)"/>'
+            f'<path class="qa-check" d="M16 24.5L21.5 30L32.5 18" stroke="#2dd4bf" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'</svg>'
+            f'<div>'
+            f'<div style="color:#fda4af; font-size:12px; font-weight:800; letter-spacing:1px;">GMP REGULATORY ENGINE • AUDIT VERIFIED</div>'
+            f'<div style="color:#ffffff; font-size:16px; font-weight:700; margin-top:2px;">Revised Schedule M &amp; ICH Q9 Scan Complete</div>'
+            f'<div style="color:#a5b4fc; font-size:12px;">Official Report ID: <b>{st.session_state.report_id}</b> | Ready for QA Head Sign-Off</div>'
+            f'</div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
     except Exception as e:
         scan_box.empty()
         st.error(f"Error aaya: {e}")
@@ -760,17 +744,18 @@ if st.session_state.audit_data:
             for idx, g in enumerate(gaps, 1):
                 risk = g.get("risk", "Medium")
                 bcls = "badge-high" if risk == "High" else ("badge-medium" if risk == "Medium" else "badge-low")
-                st.markdown(f"""
-                <div class="gap-card">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <strong>{idx}. {g.get('clause', 'Schedule M')}</strong>
-                        <div><span class="{bcls}">{risk} Risk</span><span class="badge-rpn">RPN: {g.get('rpn', 0)}/125</span></div>
-                    </div>
-                    <div style="font-size:13.5px; color:#cbd5e1; margin-bottom:5px;"><b>Gap:</b> {g.get('gap', '')}</div>
-                    <div style="font-size:13.5px; color:#fda4af; margin-bottom:5px;"><b>CAPA:</b> {g.get('capa', '')}</div>
-                    <div style="font-size:12px; color:#a5b4fc;">👤 {g.get('owner', 'QA')} &nbsp;|&nbsp; ⏱️ {g.get('timeline', '30 Days')}</div>
-                </div>
-                """, unsafe_allow_html=True)
+                st.markdown(
+                    f'<div class="gap-card">'
+                    f'<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">'
+                    f'<strong>{idx}. {g.get("clause", "Schedule M")}</strong>'
+                    f'<div><span class="{bcls}">{risk} Risk</span><span class="badge-rpn">RPN: {g.get("rpn", 0)}/125</span></div>'
+                    f'</div>'
+                    f'<div style="font-size:13.5px; color:#cbd5e1; margin-bottom:5px;"><b>Gap:</b> {g.get("gap", "")}</div>'
+                    f'<div style="font-size:13.5px; color:#fda4af; margin-bottom:5px;"><b>CAPA:</b> {g.get("capa", "")}</div>'
+                    f'<div style="font-size:12px; color:#a5b4fc;">👤 {g.get("owner", "QA")} &nbsp;|&nbsp; ⏱️ {g.get("timeline", "30 Days")}</div>'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
 
     with tab2:
         b_col, a_col = st.columns(2)

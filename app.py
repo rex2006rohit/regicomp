@@ -80,18 +80,18 @@ st.markdown("""
         opacity: 1;
     }
 }
-@keyframes workspaceFadeIn {
+@keyframes streamlitBlockFade {
     0% {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(10px);
     }
     100% {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0px);
     }
 }
-.workspace-fade {
-    animation: workspaceFadeIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+[data-testid="stAppViewContainer"] [data-testid="stVerticalBlock"] > div {
+    animation: streamlitBlockFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .smooth-fade-in {
     animation: pureSmoothFade 1.2s ease-in-out both;
@@ -309,7 +309,7 @@ if not st.session_state.entered_app:
 # ==========================================================
 # 2. MAIN COMPLIANCE WORKSPACE (PURE SMOOTH FADE)
 # ==========================================================
-st.markdown('<div class="workspace-fade smooth-fade-in">', unsafe_allow_html=True)
+st.markdown('<div class="smooth-fade-in">', unsafe_allow_html=True)
 
 st.markdown("""
 <div class="hero-wrap smooth-fade-delay-1">

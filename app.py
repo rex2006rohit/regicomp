@@ -80,6 +80,19 @@ st.markdown("""
         opacity: 1;
     }
 }
+@keyframes workspaceFadeIn {
+    0% {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.workspace-fade {
+    animation: workspaceFadeIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 .smooth-fade-in {
     animation: pureSmoothFade 1.2s ease-in-out both;
 }
@@ -103,6 +116,7 @@ st.markdown("""
     text-align: center;
     margin-top: 10px;
     margin-bottom: 24px;
+    transition: opacity 0.25s ease, transform 0.25s ease;
 }
 .intro-title {
     font-size: 44px;
@@ -275,6 +289,18 @@ if not st.session_state.entered_app:
     _, b_col, _ = st.columns([1.2, 1.6, 1.2])
     with b_col:
         if st.button("🚀 Enter RegiComp Workspace", type="primary", use_container_width=True):
+            st.markdown(
+                """
+                <script>
+                const intro = window.parent.document.querySelector('.intro-container');
+                if (intro) {
+                    intro.style.opacity = '0';
+                    intro.style.transform = 'translateY(-6px)';
+                }
+                </script>
+                """,
+                unsafe_allow_html=True,
+            )
             st.session_state.entered_app = True
             st.rerun()
 
@@ -283,7 +309,7 @@ if not st.session_state.entered_app:
 # ==========================================================
 # 2. MAIN COMPLIANCE WORKSPACE (PURE SMOOTH FADE)
 # ==========================================================
-st.markdown('<div class="smooth-fade-in">', unsafe_allow_html=True)
+st.markdown('<div class="workspace-fade smooth-fade-in">', unsafe_allow_html=True)
 
 st.markdown("""
 <div class="hero-wrap smooth-fade-delay-1">

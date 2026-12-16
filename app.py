@@ -40,13 +40,14 @@ def resolve_gemini_api_key(manual_key: str = "") -> str:
     return (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
 
 
-SOP_AUDIT_LENS_SVG = """<svg class="shield-svg" width="90" height="90" viewBox="0 0 48 48" fill="none"><path d="M10 6H25L32 13V37C32 38.6569 30.6569 40 29 40H10C8.34315 40 7 38.6569 7 37V9C7 7.34315 8.34315 6 10 6Z" fill="rgba(251, 113, 133, 0.16)" stroke="#fb7185" stroke-width="2.4" stroke-linejoin="round"/><path d="M25 6V13H32" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="16" x2="21" y2="16" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="21.5" x2="20" y2="21.5" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="27" x2="18" y2="27" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="29" r="8.5" fill="#191216" stroke="#fda4af" stroke-width="2.4"/><circle cx="30" cy="29" r="8.5" fill="rgba(244, 63, 94, 0.22)"/><path d="M26.5 29.2L29 31.7L34 26.5" stroke="#fdba74" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="36.2" y1="35.2" x2="42" y2="41" stroke="#fda4af" stroke-width="2.8" stroke-linecap="round"/></svg>"""
+SOP_AUDIT_LENS_SVG = """<svg class="shield-svg" width="90" height="90" viewBox="0 0 48 48" fill="none"><path d="M10 6H25L32 13V37C32 38.6569 30.6569 40 29 40H10C8.34315 40 7 38.6569 7 37V9C7 7.34315 8.34315 6 10 6Z" fill="rgba(251, 113, 133, 0.16)" stroke="#fb7185" stroke-width="2.4" stroke-linejoin="round"/><path d="M25 6V13H32" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="16" x2="21" y2="16" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="21.5" x2="20" y2="21.5" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="27" x2="18" y2="27" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="29" r="8.5" fill="#191115" stroke="#fda4af" stroke-width="2.4"/><circle cx="30" cy="29" r="8.5" fill="rgba(244, 63, 94, 0.22)"/><path d="M26.5 29.2L29 31.7L34 26.5" stroke="#fde2dc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="36.2" y1="35.2" x2="42" y2="41" stroke="#fda4af" stroke-width="2.8" stroke-linecap="round"/></svg>"""
 
-# Global Cinematic CSS — Warm Charcoal-Plum & Crisp Coral (Zero Blue Anywhere)
+# Global Cinematic CSS — Deep Charcoal-Plum & Crisp Coral (Professional Finish)
 st.markdown(textwrap.dedent("""
 <style>
 [data-testid="stAppViewContainer"] {
-    background: radial-gradient(circle at top right, #2A141C 0%, #0D0A0C 58%, #080607 100%);
+    background: radial-gradient(circle at top right, #241119 0%, #0D0A0C 58%, #080607 100%);
+    color: #fff5f5;
 }
 [data-testid="stAppViewContainer"] .main .block-container {
     padding-top: 2.6rem !important;
@@ -67,15 +68,81 @@ header[data-testid="stHeader"] {
     border-right: 1px solid #3B232E !important;
 }
 [data-testid="stAlert"] {
-    background: rgba(25, 18, 22, 0.92) !important;
-    border: 1px solid #fb7185 !important;
+    background: rgba(25, 17, 21, 0.94) !important;
+    border: 1px solid rgba(251, 113, 133, 0.45) !important;
+    border-left: 4px solid #fb7185 !important;
     color: #fff5f5 !important;
+    border-radius: 12px !important;
+}
+[data-testid="stTextInput"] input,
+[data-testid="stTextArea"] textarea,
+[data-testid="stSelectbox"] > div > div,
+[data-testid="stFileUploader"] section {
+    background-color: #191115 !important;
+    color: #fff5f5 !important;
+    border-color: rgba(251, 113, 133, 0.28) !important;
+    border-radius: 10px !important;
+}
+[data-testid="stTextInput"] input:focus,
+[data-testid="stTextArea"] textarea:focus {
+    border-color: #fb7185 !important;
+    box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.35) !important;
+}
+[data-testid="stTabs"] [data-baseweb="tab-list"] {
+    gap: 8px;
+    border-bottom: 1px solid rgba(251, 113, 133, 0.22);
+}
+[data-testid="stTabs"] [data-baseweb="tab"] {
+    background-color: #191115 !important;
+    color: #cbb5b0 !important;
+    border-radius: 10px 10px 0 0 !important;
+    border: 1px solid transparent !important;
+    padding: 8px 16px !important;
+    font-weight: 600 !important;
+}
+[data-testid="stTabs"] [aria-selected="true"] {
+    background-color: #241119 !important;
+    color: #fda4af !important;
+    border-color: rgba(251, 113, 133, 0.45) !important;
+    border-bottom-color: #241119 !important;
+}
+[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+    background-color: #fb7185 !important;
 }
 button[kind="primary"] {
     background: linear-gradient(90deg, #e11d48, #fb7185) !important;
     border: none !important;
     color: #ffffff !important;
     font-weight: 700 !important;
+    border-radius: 10px !important;
+    transition: transform 0.2s ease, box-shadow 0.25s ease !important;
+}
+button[kind="primary"]:hover {
+    box-shadow: 0 6px 20px rgba(251, 113, 133, 0.32) !important;
+}
+button[kind="secondary"] {
+    background-color: #191115 !important;
+    color: #fff5f5 !important;
+    border: 1px solid rgba(251, 113, 133, 0.3) !important;
+    border-radius: 10px !important;
+}
+button[kind="secondary"]:hover {
+    border-color: #fb7185 !important;
+    color: #fda4af !important;
+}
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #0D0A0C;
+}
+::-webkit-scrollbar-thumb {
+    background: #3B232E;
+    border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #fb7185;
 }
 @keyframes gradientMove {
     0% { background-position: 0% 50%; }
@@ -137,7 +204,7 @@ button[kind="primary"] {
     animation: pureSmoothFade 1.35s ease-in-out 0.32s both;
 }
 .intro-container {
-    background: linear-gradient(-45deg, #0D0A0C, #2A131B, #3B1622, #171014);
+    background: linear-gradient(-45deg, #0D0A0C, #241119, #361623, #171014);
     background-size: 300% 300%;
     animation: gradientMove 12s ease infinite, pureSmoothFade 1.1s ease-in-out both;
     padding: 40px 36px;
@@ -154,19 +221,19 @@ button[kind="primary"] {
     height: 112px;
     margin: 14px auto 12px auto;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(251,113,133,0.18) 0%, rgba(25,18,22,0.92) 72%);
-    border: 1.5px solid rgba(251, 113, 133, 0.45);
+    background: #241119;
+    border: 2px solid #fb7185;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 0 28px rgba(251, 113, 133, 0.22);
+    box-shadow: 0 0 26px rgba(251, 113, 133, 0.22);
 }
 .intro-title {
     font-size: 44px;
     font-weight: 900;
     margin: 10px 0 6px 0;
     letter-spacing: -1px;
-    background: linear-gradient(90deg, #ffffff, #fb7185, #fdba74);
+    background: linear-gradient(90deg, #ffffff, #fb7185, #fde2dc);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
@@ -184,7 +251,7 @@ button[kind="primary"] {
     margin-top: 20px;
 }
 .intro-pill {
-    background: rgba(25, 18, 22, 0.88);
+    background: rgba(25, 17, 21, 0.9);
     border: 1px solid rgba(251, 113, 133, 0.32);
     border-radius: 12px;
     padding: 12px 18px;
@@ -194,7 +261,7 @@ button[kind="primary"] {
     min-width: 200px;
 }
 .hero-wrap {
-    background: linear-gradient(-45deg, #0D0A0C, #2A131B, #3B1622, #171014);
+    background: linear-gradient(-45deg, #0D0A0C, #241119, #361623, #171014);
     background-size: 300% 300%;
     animation: gradientMove 12s ease infinite;
     padding: 24px 30px;
@@ -241,9 +308,9 @@ button[kind="primary"] {
 .hero-sub { font-size: 14px; color: #e2ceca; margin-top: 6px; }
 .shield-svg { animation: floatUp 4s ease-in-out infinite; flex-shrink: 0; }
 .kpi-card {
-    background: rgba(25, 18, 22, 0.88);
+    background: rgba(25, 17, 21, 0.9);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(251, 113, 133, 0.22);
+    border: 1px solid rgba(251, 113, 133, 0.24);
     border-radius: 14px;
     padding: 18px;
     text-align: center;
@@ -253,14 +320,14 @@ button[kind="primary"] {
     flex-direction: column;
     justify-content: center;
     transition: border-color 0.35s ease, box-shadow 0.35s ease;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.32);
 }
 .kpi-card:hover { border-color: #fb7185; box-shadow: 0 8px 25px rgba(251, 113, 133, 0.25); }
 .kpi-label { font-size: 12px; color: #fda4af; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; }
 .kpi-value { font-size: 26px; font-weight: 900; margin-top: 6px; }
 .kpi-sub { font-size: 11px; color: #cbb5b0; margin-top: 5px; }
 .gap-card {
-    background: linear-gradient(145deg, #191216, #24161D);
+    background: linear-gradient(145deg, #191115, #241119);
     border: 1px solid #3B232E;
     border-left: 5px solid #fb7185;
     border-radius: 12px;
@@ -269,17 +336,17 @@ button[kind="primary"] {
     color: #fff5f5;
     transition: border-color 0.3s ease;
 }
-.gap-card:hover { border-color: #fdba74; }
+.gap-card:hover { border-color: #fda4af; }
 .badge-high { background:#e11d48; color:white; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; }
 .badge-medium { background:#fb7185; color:#140c10; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; }
 .badge-low { background:#f59e0b; color:#140c10; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; }
 .badge-rpn { background:#140c10; border:1px solid #fb7185; color:#fda4af; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; margin-left:6px; }
-.scanner-bar { width: 100%; height: 6px; background: #2a141c; border-radius: 10px; overflow: hidden; margin: 10px 0; }
-.scanner-glow { width: 35%; height: 100%; background: linear-gradient(90deg, transparent, #fb7185, #fdba74, transparent); animation: scanLine 1.3s linear infinite; }
+.scanner-bar { width: 100%; height: 6px; background: #241119; border-radius: 10px; overflow: hidden; margin: 10px 0; }
+.scanner-glow { width: 35%; height: 100%; background: linear-gradient(90deg, transparent, #fb7185, #fde2dc, transparent); animation: scanLine 1.3s linear infinite; }
 .qa-verified-banner {
     display: flex; align-items: center; gap: 16px;
-    background: linear-gradient(90deg, rgba(25,18,22,0.96), rgba(251,113,133,0.18));
-    border: 1px solid #fb7185; border-left: 6px solid #fdba74;
+    background: linear-gradient(90deg, rgba(25,17,21,0.96), rgba(251,113,133,0.18));
+    border: 1px solid #fb7185; border-left: 6px solid #fde2dc;
     border-radius: 12px; padding: 14px 20px; margin: 12px 0;
     animation: qaSlideIn 0.8s ease-in-out both;
     box-shadow: 0 0 20px rgba(251, 113, 133, 0.24);
@@ -433,7 +500,7 @@ def render_radar_svg(pillars):
         dots_svg += f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4.5" fill="#fb7185" stroke="#fff5f5" stroke-width="1.5"/>'
 
     return (
-        f'<div style="background:#191216; border:1px solid #3b232e; border-radius:14px; padding:12px; text-align:center;">'
+        f'<div style="background:#191115; border:1px solid #3b232e; border-radius:14px; padding:12px; text-align:center;">'
         f'<svg width="300" height="290" viewBox="0 0 300 290">'
         f'{grid_svg}'
         f'{axes_svg}'
@@ -657,7 +724,7 @@ if st.button("🚀 Launch AI Compliance Scan", type="primary", use_container_wid
 
     scan_box = st.empty()
     scan_box.markdown(
-        '<div style="background:#191216; border:1px solid #fb7185; border-radius:12px; padding:16px; color:#fda4af;">'
+        '<div style="background:#191115; border:1px solid #fb7185; border-radius:12px; padding:16px; color:#fda4af;">'
         '<b>⚡ RegiComp Neural Scanner Active...</b> Mapping clauses against CDSCO Revised Schedule M (2023) &amp; ICH Q9 RPN Matrix...'
         '<div class="scanner-bar"><div class="scanner-glow"></div></div>'
         '</div>',
@@ -711,7 +778,7 @@ if st.button("🚀 Launch AI Compliance Scan", type="primary", use_container_wid
             f'<svg width="48" height="48" viewBox="0 0 48 48" fill="none">'
             f'<circle class="qa-ring" cx="24" cy="24" r="20" stroke="#fb7185" stroke-width="2" stroke-dasharray="6 4"/>'
             f'<circle cx="24" cy="24" r="15" fill="rgba(251,113,133,0.18)"/>'
-            f'<path class="qa-check" d="M16 24.5L21.5 30L32.5 18" stroke="#fda4af" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<path class="qa-check" d="M16 24.5L21.5 30L32.5 18" stroke="#fde2dc" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'
             f'</svg>'
             f'<div>'
             f'<div style="color:#fda4af; font-size:12px; font-weight:800; letter-spacing:1px;">GMP REGULATORY ENGINE • AUDIT VERIFIED</div>'

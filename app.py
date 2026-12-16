@@ -4,6 +4,7 @@ import math
 import os
 import random
 import textwrap
+import time
 from fpdf import FPDF
 from google import genai
 from pypdf import PdfReader
@@ -37,6 +38,38 @@ def resolve_gemini_api_key(manual_key: str = "") -> str:
     except Exception:
         pass
     return (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
+
+
+MODEL_CANDIDATES = [
+    "gemini-3.5-flash-lite",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+]
+
+
+def is_transient_error(exc: Exception) -> bool:
+    msg = str(exc).upper()
+    return any(code in msg for code in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "DEADLINE_EXCEEDED", "INTERNAL"))
+
+
+def generate_content_resilient(client: genai.Client, contents: str, status_callback=None) -> str:
+    last_exc = None
+    for model_name in MODEL_CANDIDATES:
+        for attempt in range(1, 3):
+            try:
+                if status_callback:
+                    status_callback(model_name, attempt)
+                resp = client.models.generate_content(model=model_name, contents=contents)
+                text = (resp.text or "").strip()
+                if text:
+                    return text
+                raise RuntimeError("Empty response received from model.")
+            except Exception as exc:
+                last_exc = exc
+                if not is_transient_error(exc):
+                    raise
+                time.sleep(1.5 * attempt)
+    raise last_exc if last_exc else RuntimeError("All Gemini models temporarily unavailable.")
 
 
 SOP_AUDIT_LENS_SVG = """<svg class="shield-svg" width="90" height="90" viewBox="0 0 48 48" fill="none"><path d="M10 6H25L32 13V37C32 38.6569 30.6569 40 29 40H10C8.34315 40 7 38.6569 7 37V9C7 7.34315 8.34315 6 10 6Z" fill="rgba(251, 113, 133, 0.16)" stroke="#fb7185" stroke-width="2.4" stroke-linejoin="round"/><path d="M25 6V13H32" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="16" x2="21" y2="16" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="21.5" x2="20" y2="21.5" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="27" x2="18" y2="27" stroke="#fde2dc" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="29" r="8.5" fill="#191115" stroke="#fda4af" stroke-width="2.4"/><circle cx="30" cy="29" r="8.5" fill="rgba(244, 63, 94, 0.22)"/><path d="M26.5 29.2L29 31.7L34 26.5" stroke="#fde2dc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="36.2" y1="35.2" x2="42" y2="41" stroke="#fda4af" stroke-width="2.8" stroke-linecap="round"/></svg>"""
@@ -113,7 +146,7 @@ button[kind="primary"] {
     color: #ffffff !important;
     font-weight: 700 !important;
     border-radius: 10px !important;
-    transition: transform 0.2s ease, box-shadow 0.25s ease !important;
+    transition: box-shadow 0.25s ease !important;
 }
 button[kind="primary"]:hover {
     box-shadow: 0 6px 20px rgba(251, 113, 133, 0.32) !important;
@@ -158,7 +191,7 @@ button[kind="secondary"]:hover {
 }
 @keyframes floatUp {
     0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-6px); }
+    50% { transform: translateY(-5px); }
 }
 @keyframes qaSlideIn {
     0% { opacity: 0; }
@@ -176,35 +209,16 @@ button[kind="secondary"]:hover {
     0% { opacity: 0; }
     100% { opacity: 1; }
 }
-@keyframes streamlitBlockFade {
-    0% {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    100% {
-        opacity: 1;
-        transform: translateY(0px);
-    }
-}
-[data-testid="stAppViewContainer"] [data-testid="stVerticalBlock"] > div {
-    animation: streamlitBlockFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.smooth-fade-in {
-    animation: pureSmoothFade 1.2s ease-in-out both;
-}
-.smooth-fade-delay-1 {
-    animation: pureSmoothFade 1.1s ease-in-out 0.08s both;
-}
-.smooth-fade-delay-2 {
-    animation: pureSmoothFade 1.25s ease-in-out 0.2s both;
-}
+.smooth-fade-in,
+.smooth-fade-delay-1,
+.smooth-fade-delay-2,
 .smooth-fade-delay-3 {
-    animation: pureSmoothFade 1.35s ease-in-out 0.32s both;
+    animation: pureSmoothFade 0.65s ease-out both;
 }
 .intro-container {
     background: linear-gradient(-45deg, #0D0A0C, #241119, #361623, #171014);
     background-size: 300% 300%;
-    animation: gradientMove 12s ease infinite, pureSmoothFade 1.1s ease-in-out both;
+    animation: gradientMove 12s ease infinite, pureSmoothFade 0.8s ease-out both;
     padding: 40px 36px;
     border-radius: 22px;
     border: 1px solid rgba(251, 113, 133, 0.35);
@@ -317,7 +331,7 @@ button[kind="secondary"]:hover {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
     box-shadow: 0 4px 15px rgba(0,0,0,0.32);
 }
 .kpi-card:hover { border-color: #fb7185; box-shadow: 0 8px 25px rgba(251, 113, 133, 0.25); }
@@ -332,13 +346,25 @@ button[kind="secondary"]:hover {
     padding: 16px 18px;
     margin-bottom: 12px;
     color: #fff5f5;
-    transition: border-color 0.3s ease;
 }
-.gap-card:hover { border-color: #fda4af; }
-.badge-high { background:#e11d48; color:white; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; }
-.badge-medium { background:#fb7185; color:#140c10; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; }
-.badge-low { background:#f59e0b; color:#140c10; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; }
-.badge-rpn { background:#140c10; border:1px solid #fb7185; color:#fda4af; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; margin-left:6px; }
+.gap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+.gap-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.badge-high { background:#e11d48; color:white; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; white-space:nowrap; }
+.badge-medium { background:#fb7185; color:#140c10; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; white-space:nowrap; }
+.badge-low { background:#f59e0b; color:#140c10; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; white-space:nowrap; }
+.badge-rpn { background:#140c10; border:1px solid #fb7185; color:#fda4af; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; white-space:nowrap; }
 .scanner-bar { width: 100%; height: 6px; background: #241119; border-radius: 10px; overflow: hidden; margin: 10px 0; }
 .scanner-glow { width: 35%; height: 100%; background: linear-gradient(90deg, transparent, #fb7185, #fde2dc, transparent); animation: scanLine 1.3s linear infinite; }
 .qa-verified-banner {
@@ -346,11 +372,11 @@ button[kind="secondary"]:hover {
     background: linear-gradient(90deg, rgba(25,17,21,0.96), rgba(251,113,133,0.18));
     border: 1px solid #fb7185; border-left: 6px solid #fde2dc;
     border-radius: 12px; padding: 14px 20px; margin: 12px 0;
-    animation: qaSlideIn 0.8s ease-in-out both;
+    animation: qaSlideIn 0.6s ease-out both;
     box-shadow: 0 0 20px rgba(251, 113, 133, 0.24);
 }
 .qa-ring { transform-origin: 24px 24px; animation: qaRingSpin 8s linear infinite; }
-.qa-check { stroke-dasharray: 60; stroke-dashoffset: 60; animation: qaDrawCheck 0.8s ease-out 0.2s forwards; }
+.qa-check { stroke-dasharray: 60; stroke-dashoffset: 60; animation: qaDrawCheck 0.7s ease-out 0.15s forwards; }
 </style>
 """), unsafe_allow_html=True)
 
@@ -712,13 +738,17 @@ if st.button("🚀 Launch AI Compliance Scan", type="primary", use_container_wid
     st.session_state.report_id = f"RC-2026-{random.randint(1000, 9999)}"
 
     scan_box = st.empty()
-    scan_box.markdown(
-        '<div style="background:#191115; border:1px solid #fb7185; border-radius:12px; padding:16px; color:#fda4af;">'
-        '<b>⚡ RegiComp Neural Scanner Active...</b> Mapping clauses against CDSCO Revised Schedule M (2023) &amp; ICH Q9 RPN Matrix...'
-        '<div class="scanner-bar"><div class="scanner-glow"></div></div>'
-        '</div>',
-        unsafe_allow_html=True,
-    )
+
+    def render_scan_status(active_model: str, attempt_num: int):
+        scan_box.markdown(
+            f'<div style="background:#191115; border:1px solid #fb7185; border-radius:12px; padding:16px; color:#fda4af;">'
+            f'<b>⚡ RegiComp Neural Scanner Active...</b> Using <code>{active_model}</code> (Attempt {attempt_num}) • Mapping CDSCO Revised Schedule M (2023) &amp; ICH Q9...'
+            f'<div class="scanner-bar"><div class="scanner-glow"></div></div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+    render_scan_status(MODEL_CANDIDATES[0], 1)
 
     try:
         client = genai.Client(api_key=resolved_key)
@@ -754,8 +784,7 @@ if st.button("🚀 Launch AI Compliance Scan", type="primary", use_container_wid
         Document:
         {doc_text[:15000]}
         """
-        resp = client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt)
-        raw = resp.text.strip()
+        raw = generate_content_resilient(client, prompt, status_callback=render_scan_status)
         if raw.startswith("```"):
             raw = raw.split("```")[1]
             if raw.startswith("json"):
@@ -828,9 +857,9 @@ if st.session_state.audit_data:
                 bcls = "badge-high" if risk == "High" else ("badge-medium" if risk == "Medium" else "badge-low")
                 st.markdown(
                     f'<div class="gap-card">'
-                    f'<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">'
+                    f'<div class="gap-header">'
                     f'<strong>{idx}. {g.get("clause", "Schedule M")}</strong>'
-                    f'<div><span class="{bcls}">{risk} Risk</span><span class="badge-rpn">RPN: {g.get("rpn", 0)}/125</span></div>'
+                    f'<div class="gap-badges"><span class="{bcls}">{risk} Risk</span><span class="badge-rpn">RPN: {g.get("rpn", 0)}/125</span></div>'
                     f'</div>'
                     f'<div style="font-size:13.5px; color:#f3e5e2; margin-bottom:5px;"><b>Gap:</b> {g.get("gap", "")}</div>'
                     f'<div style="font-size:13.5px; color:#fda4af; margin-bottom:5px;"><b>CAPA:</b> {g.get("capa", "")}</div>'
@@ -866,10 +895,10 @@ if st.session_state.audit_data:
                     st.error("Gemini API Key nahi mili. Streamlit Cloud Secrets mein GEMINI_API_KEY check karein.")
                     st.stop()
                 client = genai.Client(api_key=resolved_qa_key)
-                ans = client.models.generate_content(
-                    model="gemini-3.5-flash-lite",
-                    contents=f"You are a Senior CDSCO Drug Inspector in India. Answer based on this SOP:\n{st.session_state.audited_doc[:8000]}\nQuestion: {user_q}"
-                ).text
+                ans = generate_content_resilient(
+                    client,
+                    f"You are a Senior CDSCO Drug Inspector in India. Answer based on this SOP:\n{st.session_state.audited_doc[:8000]}\nQuestion: {user_q}"
+                )
                 st.markdown(ans)
                 st.session_state.inspector_chat.append({"role": "assistant", "content": ans})
 

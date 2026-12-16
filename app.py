@@ -39,9 +39,23 @@ def resolve_gemini_api_key(manual_key: str = "") -> str:
     return (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
 
 
-# Global Cinematic CSS + Pure Smooth Fade Transition
+# Global Cinematic CSS + Pure Smooth Fade Transition + Safe Mobile Top Spacing
 st.markdown("""
 <style>
+[data-testid="stAppViewContainer"] .main .block-container {
+    padding-top: 2.6rem !important;
+}
+[data-testid="collapsedControl"],
+button[kind="headerNoPadding"],
+[data-testid="stSidebarCollapseButton"] {
+    top: 28px !important;
+    margin-top: 8px !important;
+    z-index: 99999 !important;
+}
+header[data-testid="stHeader"] {
+    top: 8px !important;
+    background: transparent !important;
+}
 @keyframes gradientMove {
     0% { background-position: 0% 50%; }
     50% { background-position: 100% 50%; }

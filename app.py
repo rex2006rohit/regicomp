@@ -40,13 +40,13 @@ def resolve_gemini_api_key(manual_key: str = "") -> str:
     return (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
 
 
-SOP_AUDIT_LENS_SVG = """<svg class="shield-svg" width="84" height="84" viewBox="0 0 48 48" fill="none"><path d="M10 7H25L32 14V37C32 38.6569 30.6569 40 29 40H10C8.34315 40 7 38.6569 7 37V10C7 8.34315 8.34315 7 10 7Z" fill="rgba(45, 212, 191, 0.14)" stroke="#2dd4bf" stroke-width="2.4" stroke-linejoin="round"/><path d="M25 7V14H32" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="16" x2="21" y2="16" stroke="#99f6e4" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="21.5" x2="20" y2="21.5" stroke="#99f6e4" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="27" x2="19" y2="27" stroke="#99f6e4" stroke-width="2" stroke-linecap="round"/><circle cx="30.5" cy="29.5" r="7.5" fill="#0b0d17" stroke="#fb7185" stroke-width="2.5"/><circle cx="30.5" cy="29.5" r="7.5" fill="rgba(251, 113, 133, 0.18)"/><line x1="36" y1="35" x2="41.5" y2="40.5" stroke="#fb7185" stroke-width="2.8" stroke-linecap="round"/></svg>"""
+SOP_AUDIT_LENS_SVG = """<svg class="shield-svg" width="84" height="84" viewBox="0 0 48 48" fill="none"><path d="M10 7H25L32 14V37C32 38.6569 30.6569 40 29 40H10C8.34315 40 7 38.6569 7 37V10C7 8.34315 8.34315 7 10 7Z" fill="rgba(251, 113, 133, 0.14)" stroke="#fb7185" stroke-width="2.4" stroke-linejoin="round"/><path d="M25 7V14H32" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="16" x2="21" y2="16" stroke="#f5d0c5" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="21.5" x2="20" y2="21.5" stroke="#f5d0c5" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="27" x2="19" y2="27" stroke="#f5d0c5" stroke-width="2" stroke-linecap="round"/><circle cx="30.5" cy="29.5" r="7.5" fill="#140c10" stroke="#ff8fa3" stroke-width="2.5"/><circle cx="30.5" cy="29.5" r="7.5" fill="rgba(244, 63, 94, 0.22)"/><line x1="36" y1="35" x2="41.5" y2="40.5" stroke="#ff8fa3" stroke-width="2.8" stroke-linecap="round"/></svg>"""
 
-# Global Cinematic CSS — Royal Indigo & Crisp Coral Theme
+# Global Cinematic CSS — Warm Charcoal-Plum & Crisp Coral (Zero Blue)
 st.markdown(textwrap.dedent("""
 <style>
 [data-testid="stAppViewContainer"] {
-    background: radial-gradient(circle at top right, #1E1B4B 0%, #0B0D17 55%, #090B14 100%);
+    background: radial-gradient(circle at top right, #2A141C 0%, #0D0A0C 58%, #080607 100%);
 }
 [data-testid="stAppViewContainer"] .main .block-container {
     padding-top: 2.6rem !important;
@@ -122,13 +122,13 @@ header[data-testid="stHeader"] {
     animation: pureSmoothFade 1.35s ease-in-out 0.32s both;
 }
 .intro-container {
-    background: linear-gradient(-45deg, #0B0D17, #1E1B4B, #31102F, #0F172A);
+    background: linear-gradient(-45deg, #0D0A0C, #2A131B, #3B1622, #171014);
     background-size: 300% 300%;
     animation: gradientMove 12s ease infinite, pureSmoothFade 1.1s ease-in-out both;
     padding: 40px 36px;
     border-radius: 22px;
-    border: 1px solid rgba(251, 113, 133, 0.32);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48);
+    border: 1px solid rgba(251, 113, 133, 0.35);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.52);
     text-align: center;
     margin-top: 10px;
     margin-bottom: 24px;
@@ -139,13 +139,13 @@ header[data-testid="stHeader"] {
     font-weight: 900;
     margin: 10px 0 6px 0;
     letter-spacing: -1px;
-    background: linear-gradient(90deg, #ffffff, #fb7185, #2dd4bf);
+    background: linear-gradient(90deg, #ffffff, #fb7185, #fdba74);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 .intro-sub {
     font-size: 16px;
-    color: #cbd5e1;
+    color: #e7d8d5;
     max-width: 720px;
     margin: 0 auto 22px auto;
 }
@@ -157,25 +157,25 @@ header[data-testid="stHeader"] {
     margin-top: 20px;
 }
 .intro-pill {
-    background: rgba(19, 23, 42, 0.82);
-    border: 1px solid rgba(251, 113, 133, 0.28);
+    background: rgba(25, 18, 22, 0.88);
+    border: 1px solid rgba(251, 113, 133, 0.32);
     border-radius: 12px;
     padding: 12px 18px;
-    color: #f8fafc;
+    color: #fff5f5;
     font-size: 13px;
     font-weight: 600;
     min-width: 200px;
 }
 .hero-wrap {
-    background: linear-gradient(-45deg, #0B0D17, #1E1B4B, #31102F, #0F172A);
+    background: linear-gradient(-45deg, #0D0A0C, #2A131B, #3B1622, #171014);
     background-size: 300% 300%;
     animation: gradientMove 12s ease infinite;
     padding: 24px 30px;
     border-radius: 18px;
     color: white;
     margin-bottom: 20px;
-    border: 1px solid rgba(251, 113, 133, 0.28);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+    border: 1px solid rgba(251, 113, 133, 0.32);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -185,7 +185,7 @@ header[data-testid="stHeader"] {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: rgba(251, 113, 133, 0.14);
+    background: rgba(251, 113, 133, 0.16);
     border: 1px solid #fb7185;
     color: #fda4af;
     padding: 4px 12px;
@@ -211,12 +211,12 @@ header[data-testid="stHeader"] {
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
-.hero-sub { font-size: 14px; color: #cbd5e1; margin-top: 6px; }
+.hero-sub { font-size: 14px; color: #e2ceca; margin-top: 6px; }
 .shield-svg { animation: floatUp 4s ease-in-out infinite; flex-shrink: 0; }
 .kpi-card {
-    background: rgba(19, 23, 42, 0.82);
+    background: rgba(25, 18, 22, 0.88);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(165, 180, 252, 0.18);
+    border: 1px solid rgba(251, 113, 133, 0.22);
     border-radius: 14px;
     padding: 18px;
     text-align: center;
@@ -226,36 +226,36 @@ header[data-testid="stHeader"] {
     flex-direction: column;
     justify-content: center;
     transition: border-color 0.35s ease, box-shadow 0.35s ease;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
 }
-.kpi-card:hover { border-color: #fb7185; box-shadow: 0 8px 25px rgba(251, 113, 133, 0.22); }
-.kpi-label { font-size: 12px; color: #a5b4fc; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; }
+.kpi-card:hover { border-color: #fb7185; box-shadow: 0 8px 25px rgba(251, 113, 133, 0.25); }
+.kpi-label { font-size: 12px; color: #fda4af; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; }
 .kpi-value { font-size: 26px; font-weight: 900; margin-top: 6px; }
-.kpi-sub { font-size: 11px; color: #94a3b8; margin-top: 5px; }
+.kpi-sub { font-size: 11px; color: #cbb5b0; margin-top: 5px; }
 .gap-card {
-    background: linear-gradient(145deg, #13172A, #1A1D38);
-    border: 1px solid #2A3052;
+    background: linear-gradient(145deg, #191216, #24161D);
+    border: 1px solid #3B232E;
     border-left: 5px solid #fb7185;
     border-radius: 12px;
     padding: 16px 18px;
     margin-bottom: 12px;
-    color: #f8fafc;
+    color: #fff5f5;
     transition: border-color 0.3s ease;
 }
-.gap-card:hover { border-color: #2dd4bf; }
-.badge-high { background:#f43f5e; color:white; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; }
-.badge-medium { background:#fb7185; color:#0b0d17; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; }
-.badge-low { background:#2dd4bf; color:#0b0d17; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; }
-.badge-rpn { background:#0b0d17; border:1px solid #fb7185; color:#fda4af; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; margin-left:6px; }
-.scanner-bar { width: 100%; height: 6px; background: #1e1b4b; border-radius: 10px; overflow: hidden; margin: 10px 0; }
-.scanner-glow { width: 35%; height: 100%; background: linear-gradient(90deg, transparent, #fb7185, #2dd4bf, transparent); animation: scanLine 1.3s linear infinite; }
+.gap-card:hover { border-color: #fdba74; }
+.badge-high { background:#e11d48; color:white; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; }
+.badge-medium { background:#fb7185; color:#140c10; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; }
+.badge-low { background:#f59e0b; color:#140c10; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; }
+.badge-rpn { background:#140c10; border:1px solid #fb7185; color:#fda4af; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; margin-left:6px; }
+.scanner-bar { width: 100%; height: 6px; background: #2a141c; border-radius: 10px; overflow: hidden; margin: 10px 0; }
+.scanner-glow { width: 35%; height: 100%; background: linear-gradient(90deg, transparent, #fb7185, #fdba74, transparent); animation: scanLine 1.3s linear infinite; }
 .qa-verified-banner {
     display: flex; align-items: center; gap: 16px;
-    background: linear-gradient(90deg, rgba(19,23,42,0.96), rgba(251,113,133,0.18));
-    border: 1px solid #fb7185; border-left: 6px solid #2dd4bf;
+    background: linear-gradient(90deg, rgba(25,18,22,0.96), rgba(251,113,133,0.18));
+    border: 1px solid #fb7185; border-left: 6px solid #fdba74;
     border-radius: 12px; padding: 14px 20px; margin: 12px 0;
     animation: qaSlideIn 0.8s ease-in-out both;
-    box-shadow: 0 0 20px rgba(251, 113, 133, 0.22);
+    box-shadow: 0 0 20px rgba(251, 113, 133, 0.24);
 }
 .qa-ring { transform-origin: 24px 24px; animation: qaRingSpin 8s linear infinite; }
 .qa-check { stroke-dasharray: 60; stroke-dashoffset: 60; animation: qaDrawCheck 0.8s ease-out 0.2s forwards; }
@@ -362,13 +362,13 @@ def clean_pdf_text(text):
 
 def render_gauge(score):
     score = max(0, min(100, int(score)))
-    color = "#2dd4bf" if score >= 80 else ("#fb7185" if score >= 50 else "#f43f5e")
+    color = "#fb7185" if score >= 80 else ("#f59e0b" if score >= 50 else "#e11d48")
     circ = 2 * 3.14159 * 54
     offset = circ * (1 - score / 100)
     return (
         f'<div class="kpi-card">'
         f'<svg width="122" height="122" viewBox="0 0 140 140" style="margin:auto;">'
-        f'<circle cx="70" cy="70" r="54" stroke="#2a3052" stroke-width="12" fill="none"/>'
+        f'<circle cx="70" cy="70" r="54" stroke="#3b232e" stroke-width="12" fill="none"/>'
         f'<circle cx="70" cy="70" r="54" stroke="{color}" stroke-width="12" fill="none"'
         f' stroke-dasharray="{circ}" stroke-dashoffset="{offset}"'
         f' stroke-linecap="round" transform="rotate(-90 70 70)"/>'
@@ -391,22 +391,22 @@ def render_radar_svg(pillars):
         for i in range(6):
             ang = math.radians(i * 60 - 90)
             pts.append(f"{cx + r_max * ring * math.cos(ang):.1f},{cy + r_max * ring * math.sin(ang):.1f}")
-        grid_svg += f'<polygon points="{" ".join(pts)}" fill="none" stroke="#2a3052" stroke-width="1"/>'
+        grid_svg += f'<polygon points="{" ".join(pts)}" fill="none" stroke="#3b232e" stroke-width="1"/>'
 
     axes_svg, data_pts, dots_svg = "", [], ""
     for i, val in enumerate(vals):
         v = max(5, min(100, int(val))) / 100.0
         ang = math.radians(i * 60 - 90)
         x_end, y_end = cx + r_max * math.cos(ang), cy + r_max * math.sin(ang)
-        axes_svg += f'<line x1="{cx}" y1="{cy}" x2="{x_end:.1f}" y2="{y_end:.1f}" stroke="#2a3052" stroke-width="1"/>'
+        axes_svg += f'<line x1="{cx}" y1="{cy}" x2="{x_end:.1f}" y2="{y_end:.1f}" stroke="#3b232e" stroke-width="1"/>'
         lx, ly = cx + (r_max + 22) * math.cos(ang), cy + (r_max + 18) * math.sin(ang)
-        axes_svg += f'<text x="{lx:.1f}" y="{ly:.1f}" fill="#cbd5e1" font-size="11" font-weight="700" text-anchor="middle">{labels[i]} ({int(val)}%)</text>'
+        axes_svg += f'<text x="{lx:.1f}" y="{ly:.1f}" fill="#f3e5e2" font-size="11" font-weight="700" text-anchor="middle">{labels[i]} ({int(val)}%)</text>'
         px, py = cx + r_max * v * math.cos(ang), cy + r_max * v * math.sin(ang)
         data_pts.append(f"{px:.1f},{py:.1f}")
-        dots_svg += f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4.5" fill="#fb7185" stroke="white" stroke-width="1.5"/>'
+        dots_svg += f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4.5" fill="#fb7185" stroke="#fff5f5" stroke-width="1.5"/>'
 
     return (
-        f'<div style="background:#13172a; border:1px solid #2a3052; border-radius:14px; padding:12px; text-align:center;">'
+        f'<div style="background:#191216; border:1px solid #3b232e; border-radius:14px; padding:12px; text-align:center;">'
         f'<svg width="300" height="290" viewBox="0 0 300 290">'
         f'{grid_svg}'
         f'{axes_svg}'
@@ -426,18 +426,18 @@ class AuditReportPDF(FPDF):
     def header(self):
         if self.page_no() > 1:
             self.set_font("Arial", "I", 8)
-            self.set_text_color(100, 116, 139)
+            self.set_text_color(120, 90, 95)
             self.cell(0, 6, clean_pdf_text(f"RegiComp | Audit Report ({self.report_id}) - {self.facility_name}"), ln=True, align="R")
-            self.set_draw_color(203, 213, 225)
+            self.set_draw_color(225, 205, 205)
             self.line(10, 16, 200, 16)
             self.ln(4)
 
     def footer(self):
         self.set_y(-14)
-        self.set_draw_color(203, 213, 225)
+        self.set_draw_color(225, 205, 205)
         self.line(10, self.get_y(), 200, self.get_y())
         self.set_font("Arial", "I", 8)
-        self.set_text_color(100, 116, 139)
+        self.set_text_color(120, 90, 95)
         self.cell(120, 8, "CONFIDENTIAL - PHARMACEUTICAL QUALITY ASSURANCE RECORD", ln=False)
         self.cell(0, 8, f"Page {self.page_no()} of {{nb}}", ln=False, align="R")
 
@@ -452,7 +452,7 @@ def create_boardroom_pdf(data, module_name, facility_name, doc_title, report_id)
     status = data.get("compliance_status", "N/A")
     readiness = data.get("inspection_readiness", "Regulatory Review Required")
 
-    pdf.set_fill_color(11, 13, 23)
+    pdf.set_fill_color(20, 12, 16)
     pdf.rect(0, 0, 210, 42, "F")
     pdf.set_fill_color(251, 113, 133)
     pdf.rect(0, 42, 210, 3, "F")
@@ -465,13 +465,13 @@ def create_boardroom_pdf(data, module_name, facility_name, doc_title, report_id)
     pdf.set_font("Arial", "B", 18)
     pdf.cell(0, 10, "PHARMACEUTICAL REGULATORY AUDIT REPORT", ln=True)
     pdf.set_font("Arial", "", 9)
-    pdf.set_text_color(203, 213, 225)
+    pdf.set_text_color(235, 215, 215)
     pdf.cell(0, 5, clean_pdf_text(f"Report ID: {report_id}   |   Date: {datetime.datetime.now().strftime('%d %b %Y, %H:%M IST')}"), ln=True)
     pdf.ln(10)
 
-    pdf.set_text_color(11, 13, 23)
-    pdf.set_fill_color(241, 245, 249)
-    pdf.set_draw_color(203, 213, 225)
+    pdf.set_text_color(20, 12, 16)
+    pdf.set_fill_color(253, 244, 245)
+    pdf.set_draw_color(225, 205, 205)
     pdf.set_font("Arial", "B", 9)
     pdf.cell(95, 7, clean_pdf_text(f"Facility: {facility_name}"), border=1, fill=True)
     pdf.cell(95, 7, clean_pdf_text(f"Document: {doc_title}"), border=1, fill=True, ln=True)
@@ -480,69 +480,69 @@ def create_boardroom_pdf(data, module_name, facility_name, doc_title, report_id)
     pdf.cell(95, 7, clean_pdf_text(f"Readiness: {readiness}"), border=1, ln=True)
     pdf.ln(6)
 
-    r, g, b = (45, 212, 191) if score >= 80 else ((251, 113, 133) if score >= 50 else (244, 63, 94))
-    pdf.set_fill_color(248, 250, 252)
+    r, g, b = (251, 113, 133) if score >= 80 else ((245, 158, 11) if score >= 50 else (225, 29, 72))
+    pdf.set_fill_color(255, 250, 250)
     pdf.set_draw_color(r, g, b)
     yb = pdf.get_y()
     pdf.rect(10, yb, 190, 26, "DF")
     pdf.set_xy(14, yb + 4)
     pdf.set_font("Arial", "B", 11)
-    pdf.set_text_color(11, 13, 23)
+    pdf.set_text_color(20, 12, 16)
     pdf.cell(110, 6, clean_pdf_text(f"Overall Status: {status.upper()}"), ln=False)
     pdf.set_text_color(r, g, b)
     pdf.set_font("Arial", "B", 16)
     pdf.cell(72, 6, f"{score}% SCORE", ln=True, align="R")
-    pdf.set_fill_color(226, 232, 240)
+    pdf.set_fill_color(240, 225, 228)
     pdf.rect(14, yb + 14, 182, 6, "F")
     pdf.set_fill_color(r, g, b)
     pdf.rect(14, yb + 14, max(2, 182 * (score / 100.0)), 6, "F")
     pdf.set_y(yb + 30)
 
-    pdf.set_text_color(11, 13, 23)
+    pdf.set_text_color(20, 12, 16)
     pdf.set_font("Arial", "B", 11)
     pdf.cell(0, 7, "1. EXECUTIVE AUDIT SUMMARY", ln=True)
     pdf.set_font("Arial", "", 9.5)
-    pdf.set_text_color(51, 65, 85)
+    pdf.set_text_color(75, 50, 56)
     pdf.multi_cell(0, 5.5, clean_pdf_text(data.get("summary", "")))
     pdf.ln(4)
 
     pillars = data.get("pillar_scores", {})
     if pillars:
-        pdf.set_text_color(11, 13, 23)
+        pdf.set_text_color(20, 12, 16)
         pdf.set_font("Arial", "B", 11)
         pdf.cell(0, 7, "2. REVISED SCHEDULE M 6-PILLAR SCORECARD", ln=True)
         for p_name, p_val in pillars.items():
             pv = max(0, min(100, int(p_val)))
             py = pdf.get_y()
             pdf.set_font("Arial", "B", 8.5)
-            pdf.set_text_color(30, 41, 59)
+            pdf.set_text_color(45, 28, 34)
             pdf.cell(68, 6, clean_pdf_text(p_name), ln=False)
-            pdf.set_fill_color(226, 232, 240)
+            pdf.set_fill_color(240, 225, 228)
             pdf.rect(80, py + 1, 95, 4, "F")
-            pr, pg, pb = (45, 212, 191) if pv >= 80 else ((251, 113, 133) if pv >= 50 else (244, 63, 94))
+            pr, pg, pb = (251, 113, 133) if pv >= 80 else ((245, 158, 11) if pv >= 50 else (225, 29, 72))
             pdf.set_fill_color(pr, pg, pb)
             pdf.rect(80, py + 1, max(1, 95 * (pv / 100.0)), 4, "F")
             pdf.set_xy(178, py)
             pdf.cell(20, 6, f"{pv}%", ln=True, align="R")
         pdf.ln(4)
 
-    pdf.set_text_color(11, 13, 23)
+    pdf.set_text_color(20, 12, 16)
     pdf.set_font("Arial", "B", 11)
     pdf.cell(0, 7, "3. IDENTIFIED GAPS, ICH Q9 RPN & CAPA ROADMAP", ln=True)
     for idx, item in enumerate(data.get("gaps", []), 1):
         if pdf.get_y() > 240:
             pdf.add_page()
         risk = item.get("risk", "Medium")
-        br, bg, bb = (244, 63, 94) if risk == "High" else ((251, 113, 133) if risk == "Medium" else (45, 212, 191))
+        br, bg, bb = (225, 29, 72) if risk == "High" else ((251, 113, 133) if risk == "Medium" else (245, 158, 11))
         pdf.set_fill_color(br, bg, bb)
         pdf.set_text_color(255, 255, 255)
         pdf.set_font("Arial", "B", 9)
         pdf.cell(0, 6.5, clean_pdf_text(f"FINDING #{idx} | {risk.upper()} RISK | RPN: {item.get('rpn', 0)}/125 | {item.get('timeline', '30 Days')}"), ln=True, fill=True)
-        pdf.set_fill_color(248, 250, 252)
-        pdf.set_text_color(11, 13, 23)
+        pdf.set_fill_color(255, 250, 250)
+        pdf.set_text_color(20, 12, 16)
         pdf.multi_cell(0, 5.5, clean_pdf_text(f"Clause: {item.get('clause', '')} (Owner: {item.get('owner', 'QA')})"), border="LR", fill=True)
         pdf.set_font("Arial", "", 9)
-        pdf.set_text_color(51, 65, 85)
+        pdf.set_text_color(75, 50, 56)
         pdf.multi_cell(0, 5, clean_pdf_text(f"Gap: {item.get('gap', '')}"), border="LR", fill=True)
         pdf.set_text_color(190, 24, 93)
         pdf.set_font("Arial", "B", 9)
@@ -553,19 +553,19 @@ def create_boardroom_pdf(data, module_name, facility_name, doc_title, report_id)
         pdf.add_page()
     pdf.ln(4)
     ys = pdf.get_y()
-    pdf.set_fill_color(241, 245, 249)
-    pdf.set_draw_color(11, 13, 23)
+    pdf.set_fill_color(253, 244, 245)
+    pdf.set_draw_color(20, 12, 16)
     pdf.rect(10, ys, 190, 40, "DF")
     pdf.set_xy(14, ys + 3)
-    pdf.set_text_color(11, 13, 23)
+    pdf.set_text_color(20, 12, 16)
     pdf.set_font("Arial", "B", 10)
     pdf.cell(0, 6, "4. QA VERIFICATION & REGULATORY SIGN-OFF (HUMAN-IN-THE-LOOP)", ln=True)
     pdf.set_x(14)
     pdf.set_font("Arial", "I", 8)
-    pdf.set_text_color(71, 85, 105)
+    pdf.set_text_color(100, 70, 76)
     pdf.multi_cell(182, 4, "Disclaimer: AI-assisted audit based on CDSCO Revised Schedule M (2023) & ICH Q9. Final regulatory release requires authorized QA approval.")
     pdf.set_xy(14, ys + 24)
-    pdf.set_text_color(11, 13, 23)
+    pdf.set_text_color(20, 12, 16)
     pdf.set_font("Arial", "B", 9)
     pdf.cell(90, 6, "Audited By (QA Officer): ___________________", ln=False)
     pdf.cell(90, 6, "Approved By (Head - QA): ___________________", ln=True)
@@ -630,7 +630,7 @@ if st.button("🚀 Launch AI Compliance Scan", type="primary", use_container_wid
 
     scan_box = st.empty()
     scan_box.markdown(
-        '<div style="background:#13172a; border:1px solid #fb7185; border-radius:12px; padding:16px; color:#fda4af;">'
+        '<div style="background:#191216; border:1px solid #fb7185; border-radius:12px; padding:16px; color:#fda4af;">'
         '<b>⚡ RegiComp Neural Scanner Active...</b> Mapping clauses against CDSCO Revised Schedule M (2023) &amp; ICH Q9 RPN Matrix...'
         '<div class="scanner-bar"><div class="scanner-glow"></div></div>'
         '</div>',
@@ -683,13 +683,13 @@ if st.button("🚀 Launch AI Compliance Scan", type="primary", use_container_wid
             f'<div class="qa-verified-banner">'
             f'<svg width="48" height="48" viewBox="0 0 48 48" fill="none">'
             f'<circle class="qa-ring" cx="24" cy="24" r="20" stroke="#fb7185" stroke-width="2" stroke-dasharray="6 4"/>'
-            f'<circle cx="24" cy="24" r="15" fill="rgba(45,212,191,0.16)"/>'
-            f'<path class="qa-check" d="M16 24.5L21.5 30L32.5 18" stroke="#2dd4bf" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<circle cx="24" cy="24" r="15" fill="rgba(251,113,133,0.18)"/>'
+            f'<path class="qa-check" d="M16 24.5L21.5 30L32.5 18" stroke="#fda4af" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'
             f'</svg>'
             f'<div>'
             f'<div style="color:#fda4af; font-size:12px; font-weight:800; letter-spacing:1px;">GMP REGULATORY ENGINE • AUDIT VERIFIED</div>'
             f'<div style="color:#ffffff; font-size:16px; font-weight:700; margin-top:2px;">Revised Schedule M &amp; ICH Q9 Scan Complete</div>'
-            f'<div style="color:#a5b4fc; font-size:12px;">Official Report ID: <b>{st.session_state.report_id}</b> | Ready for QA Head Sign-Off</div>'
+            f'<div style="color:#f5d0c5; font-size:12px;">Official Report ID: <b>{st.session_state.report_id}</b> | Ready for QA Head Sign-Off</div>'
             f'</div>'
             f'</div>',
             unsafe_allow_html=True,
@@ -717,12 +717,12 @@ if st.session_state.audit_data:
     with g_col:
         st.markdown(render_gauge(score), unsafe_allow_html=True)
     with k1:
-        sc = "#2dd4bf" if score >= 80 else ("#fb7185" if score >= 50 else "#f43f5e")
+        sc = "#fb7185" if score >= 80 else ("#f59e0b" if score >= 50 else "#e11d48")
         st.markdown(f'<div class="kpi-card"><div class="kpi-label">CDSCO Readiness</div><div class="kpi-value" style="color:{sc}; font-size:18px;">{readiness}</div><div class="kpi-sub">Status: {status}</div></div>', unsafe_allow_html=True)
     with k2:
-        st.markdown(f'<div class="kpi-card"><div class="kpi-label">Avg ICH Q9 RPN</div><div class="kpi-value" style="color:#fb7185;">{avg_rpn} <span style="font-size:14px; color:#94a3b8;">/ 125</span></div><div class="kpi-sub">S × P × D Risk Index</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="kpi-card"><div class="kpi-label">Avg ICH Q9 RPN</div><div class="kpi-value" style="color:#fb7185;">{avg_rpn} <span style="font-size:14px; color:#cbb5b0;">/ 125</span></div><div class="kpi-sub">S × P × D Risk Index</div></div>', unsafe_allow_html=True)
     with k3:
-        st.markdown(f'<div class="kpi-card"><div class="kpi-label">Critical Risks</div><div class="kpi-value" style="color:#f43f5e;">{high_count} <span style="font-size:14px; color:#94a3b8;">/ {total_gaps} Gaps</span></div><div class="kpi-sub">ID: {st.session_state.report_id}</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="kpi-card"><div class="kpi-label">Critical Risks</div><div class="kpi-value" style="color:#e11d48;">{high_count} <span style="font-size:14px; color:#cbb5b0;">/ {total_gaps} Gaps</span></div><div class="kpi-sub">ID: {st.session_state.report_id}</div></div>', unsafe_allow_html=True)
 
     st.markdown("")
     st.info(f"**📋 Executive QA Summary:** {data.get('summary', '')}")
@@ -750,9 +750,9 @@ if st.session_state.audit_data:
                     f'<strong>{idx}. {g.get("clause", "Schedule M")}</strong>'
                     f'<div><span class="{bcls}">{risk} Risk</span><span class="badge-rpn">RPN: {g.get("rpn", 0)}/125</span></div>'
                     f'</div>'
-                    f'<div style="font-size:13.5px; color:#cbd5e1; margin-bottom:5px;"><b>Gap:</b> {g.get("gap", "")}</div>'
+                    f'<div style="font-size:13.5px; color:#f3e5e2; margin-bottom:5px;"><b>Gap:</b> {g.get("gap", "")}</div>'
                     f'<div style="font-size:13.5px; color:#fda4af; margin-bottom:5px;"><b>CAPA:</b> {g.get("capa", "")}</div>'
-                    f'<div style="font-size:12px; color:#a5b4fc;">👤 {g.get("owner", "QA")} &nbsp;|&nbsp; ⏱️ {g.get("timeline", "30 Days")}</div>'
+                    f'<div style="font-size:12px; color:#fdba74;">👤 {g.get("owner", "QA")} &nbsp;|&nbsp; ⏱️ {g.get("timeline", "30 Days")}</div>'
                     f'</div>',
                     unsafe_allow_html=True,
                 )

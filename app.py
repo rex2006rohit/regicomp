@@ -22,69 +22,117 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# --- Custom Styling matching Android RegiComp Theme (Rerun-Safe) ---
+# --- Futuristic Cyber-Pharma Command Center Theme (WebView-Safe) ---
 st.markdown(
     """
     <style>
-    @keyframes auraBreathing {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.03); }
+    @keyframes haloSpin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    @keyframes pulseDot {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.45; transform: scale(0.85); }
     }
     .stApp {
-        background-color: #0D0A0C;
+        background-color: #090608;
         background-image:
-            radial-gradient(circle at 86% 6%, rgba(251, 113, 133, 0.16), transparent 36%),
-            radial-gradient(circle at 10% 22%, rgba(190, 24, 93, 0.12), transparent 44%),
-            linear-gradient(180deg, #0D0A0C 0%, #11090D 100%);
+            linear-gradient(rgba(251, 113, 133, 0.035) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(251, 113, 133, 0.035) 1px, transparent 1px),
+            radial-gradient(circle at 88% 8%, rgba(225, 29, 72, 0.18), transparent 36%),
+            radial-gradient(circle at 12% 24%, rgba(190, 24, 93, 0.12), transparent 44%);
+        background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
         color: #FFF5F5;
     }
     .block-container {
-        padding-top: 1.4rem;
+        padding-top: 1.1rem;
         padding-bottom: 3rem;
+        max-width: 1180px;
     }
-    .rc-topbar {
+
+    /* Hide default Streamlit chrome subtly */
+    header[data-testid="stHeader"] {
+        background: transparent;
+    }
+
+    /* Top HUD Telemetry Bar */
+    .rc-hud-bar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        padding: 8px 14px;
+        padding: 9px 16px;
         margin-bottom: 14px;
         border-radius: 12px;
-        background: rgba(25, 18, 22, 0.85);
-        border: 1px solid rgba(251, 113, 133, 0.22);
-        font-size: 12px;
+        background: rgba(20, 12, 16, 0.88);
+        border: 1px solid rgba(251, 113, 133, 0.28);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        font-size: 11.5px;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
         color: #E2CECA;
     }
-    .rc-dot {
+    .rc-status-dot {
         display: inline-block;
         width: 8px;
         height: 8px;
         border-radius: 999px;
         background: #FB7185;
-        box-shadow: 0 0 10px #FB7185;
-        margin-right: 7px;
+        box-shadow: 0 0 12px #FB7185;
+        margin-right: 8px;
+        animation: pulseDot 2s ease-in-out infinite;
     }
+    .rc-hud-tag {
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: rgba(225, 29, 72, 0.16);
+        border: 1px solid rgba(251, 113, 133, 0.45);
+        color: #FDA4AF;
+        font-weight: 700;
+    }
+
+    /* Futuristic Hero Card with Corner Brackets */
     .hero-card {
         position: relative;
         overflow: hidden;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 20px;
-        background: linear-gradient(135deg, #1B1117 0%, #2B121D 52%, #150B10 100%);
-        border: 1px solid rgba(251, 113, 133, 0.38);
-        border-radius: 18px;
-        padding: 22px 26px;
-        margin-bottom: 18px;
-        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.52);
+        gap: 22px;
+        background: linear-gradient(135deg, rgba(24, 14, 20, 0.96) 0%, rgba(42, 14, 25, 0.94) 55%, rgba(15, 8, 12, 0.98) 100%);
+        border: 1px solid rgba(251, 113, 133, 0.42);
+        border-radius: 20px;
+        padding: 24px 28px;
+        margin-bottom: 16px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 245, 245, 0.08);
     }
     .hero-card::before {
         content: "";
         position: absolute;
-        inset: 0 0 auto 0;
-        height: 2.5px;
-        background: linear-gradient(90deg, transparent, #FB7185, #FDA4AF, #E11D48, transparent);
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #E11D48, #FDA4AF, #FB7185, transparent);
+    }
+    .hero-corner-tl, .hero-corner-br {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        pointer-events: none;
+    }
+    .hero-corner-tl {
+        top: 10px;
+        left: 10px;
+        border-top: 2px solid #FB7185;
+        border-left: 2px solid #FB7185;
+    }
+    .hero-corner-br {
+        bottom: 10px;
+        right: 10px;
+        border-bottom: 2px solid #FB7185;
+        border-right: 2px solid #FB7185;
     }
     .hero-copy {
         flex: 1 1 auto;
@@ -92,29 +140,59 @@ st.markdown(
     }
     .hero-pill {
         display: inline-block;
-        background: rgba(251, 113, 133, 0.16);
-        border: 1px solid rgba(251, 113, 133, 0.85);
+        background: rgba(251, 113, 133, 0.14);
+        border: 1px solid rgba(251, 113, 133, 0.78);
         color: #FDA4AF;
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: 700;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.1em;
         padding: 4px 12px;
         border-radius: 999px;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
+    }
+    .hero-title {
+        margin: 0;
+        font-size: 32px;
+        line-height: 1.16;
+        font-weight: 800;
+        background: linear-gradient(90deg, #FFFFFF 0%, #FFE4E6 55%, #FDA4AF 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+        margin: 10px 0 0;
+        color: #E2CECA;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    /* Orbital Halo Badge */
+    .hero-orbit-wrap {
+        position: relative;
+        flex: 0 0 156px;
+        width: 156px;
+        height: 156px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .hero-orbit-ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 999px;
+        border: 2px dashed rgba(251, 113, 133, 0.65);
+        box-shadow: 0 0 22px rgba(225, 29, 72, 0.25);
+        will-change: transform;
+        animation: haloSpin 18s linear infinite;
     }
     .hero-photo {
-        flex: 0 0 148px;
-        width: 148px;
-        height: 148px;
+        width: 136px;
+        height: 136px;
         border-radius: 999px;
         overflow: hidden;
         border: 2px solid #FB7185;
-        background: radial-gradient(circle, rgba(251,113,133,0.25) 0%, #120B0E 75%);
-        box-shadow: 0 0 24px rgba(251, 113, 133, 0.36);
-        padding: 0;
-        align-self: center;
-        will-change: transform;
-        animation: auraBreathing 3.8s ease-in-out infinite;
+        background: #120B0E;
+        box-shadow: 0 0 26px rgba(251, 113, 133, 0.42);
     }
     .hero-photo img {
         width: 100%;
@@ -123,26 +201,29 @@ st.markdown(
         border-radius: 999px;
         display: block;
     }
+
+    /* Telemetry Strip */
     .rc-strip {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 10px;
-        margin-bottom: 16px;
+        margin-bottom: 18px;
     }
     .rc-chip {
-        background: #170F14;
-        border: 1px solid #351926;
-        border-radius: 13px;
+        background: linear-gradient(180deg, rgba(26, 16, 22, 0.92) 0%, rgba(16, 10, 13, 0.95) 100%);
+        border: 1px solid rgba(251, 113, 133, 0.22);
+        border-left: 3px solid #FB7185;
+        border-radius: 12px;
         padding: 11px 14px;
     }
     .rc-chip-label {
-        font-size: 11px;
+        font-size: 10px;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.08em;
         color: #CBB5B0;
     }
     .rc-chip-val {
-        font-size: 15px;
+        font-size: 14px;
         font-weight: 700;
         color: #FFF5F5;
         margin-top: 3px;
@@ -150,113 +231,141 @@ st.markdown(
         overflow: hidden;
         text-overflow: ellipsis;
     }
+
+    /* Glass Section Panel */
+    .rc-section-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #FDA4AF;
+        margin: 10px 0 8px;
+    }
     .rc-panel {
-        background: #160E13;
-        border: 1px solid #321824;
+        background: linear-gradient(180deg, rgba(26, 16, 22, 0.9) 0%, rgba(18, 10, 14, 0.94) 100%);
+        border: 1px solid rgba(251, 113, 133, 0.24);
         border-radius: 16px;
-        padding: 16px 18px;
+        padding: 16px 20px;
         margin-bottom: 14px;
     }
+
+    /* Finding Cards */
     .rc-finding-card {
-        background: linear-gradient(180deg, #1B1117 0%, #140C10 100%);
-        border: 1px solid #3B1A29;
+        background: linear-gradient(135deg, rgba(28, 16, 22, 0.95) 0%, rgba(17, 10, 14, 0.98) 100%);
+        border: 1px solid rgba(251, 113, 133, 0.25);
         border-left: 4px solid #FB7185;
         border-radius: 14px;
-        padding: 14px 16px;
-        margin-bottom: 10px;
+        padding: 15px 18px;
+        margin-bottom: 12px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .rc-badge-crit, .rc-badge-med, .rc-badge-low {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
     }
     .rc-badge-crit {
-        display: inline-block;
-        padding: 2px 9px;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 700;
         background: rgba(225, 29, 72, 0.24);
         border: 1px solid #FB7185;
         color: #FDA4AF;
     }
     .rc-badge-med {
-        display: inline-block;
-        padding: 2px 9px;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 700;
         background: rgba(245, 158, 11, 0.16);
         border: 1px solid #F59E0B;
         color: #FCD34D;
     }
     .rc-badge-low {
-        display: inline-block;
-        padding: 2px 9px;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 700;
         background: rgba(16, 185, 129, 0.16);
         border: 1px solid #34D399;
         color: #6EE7B7;
     }
+
+    /* Streamlit Input & Button Upgrades */
     [data-testid="stFileUploaderDropzone"] {
-        background: linear-gradient(180deg, #181015 0%, #120B0E 100%) !important;
-        border: 1.5px dashed rgba(251, 113, 133, 0.45) !important;
+        background: linear-gradient(180deg, #191016 0%, #120B0E 100%) !important;
+        border: 1.5px dashed rgba(251, 113, 133, 0.48) !important;
         border-radius: 14px !important;
         transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     [data-testid="stFileUploaderDropzone"]:hover {
         border-color: #FB7185 !important;
-        box-shadow: 0 0 18px rgba(251, 113, 133, 0.18);
+        box-shadow: 0 0 18px rgba(251, 113, 133, 0.22);
     }
     .stTextArea textarea {
-        background-color: #140D11 !important;
-        border: 1px solid #3A1B28 !important;
+        background-color: #130B10 !important;
+        border: 1px solid rgba(251, 113, 133, 0.28) !important;
         border-radius: 14px !important;
+        color: #FFF5F5 !important;
         transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .stTextArea textarea:focus {
         border-color: #FB7185 !important;
-        box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.25) !important;
+        box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.26) !important;
+    }
+    .stButton > button {
+        border-radius: 12px !important;
+        border: 1px solid rgba(251, 113, 133, 0.3) !important;
+        background: rgba(28, 17, 23, 0.9) !important;
+        color: #FFF5F5 !important;
+        font-weight: 600 !important;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .stButton > button:hover {
+        border-color: #FB7185 !important;
+        box-shadow: 0 0 14px rgba(251, 113, 133, 0.24) !important;
     }
     .stButton > button[kind="primary"] {
         background: linear-gradient(135deg, #BE123C 0%, #E11D48 52%, #FB7185 100%) !important;
         color: #FFF5F5 !important;
-        border: 1px solid rgba(255, 245, 245, 0.2) !important;
+        border: 1px solid rgba(255, 245, 245, 0.22) !important;
         border-radius: 14px !important;
         font-weight: 700 !important;
-        padding: 0.65rem 1.2rem !important;
-        box-shadow: 0 12px 26px rgba(225, 29, 72, 0.36) !important;
-        transition: box-shadow 0.2s ease, filter 0.2s ease;
+        letter-spacing: 0.04em !important;
+        padding: 0.72rem 1.2rem !important;
+        box-shadow: 0 12px 28px rgba(225, 29, 72, 0.42) !important;
     }
     .stButton > button[kind="primary"]:hover {
         filter: brightness(1.08);
-        box-shadow: 0 14px 30px rgba(251, 113, 133, 0.48) !important;
+        box-shadow: 0 14px 34px rgba(251, 113, 133, 0.54) !important;
     }
     div[data-testid="stMetric"] {
-        background: #191216;
-        border: 1px solid #351926;
+        background: linear-gradient(180deg, #1B1117 0%, #130B10 100%);
+        border: 1px solid rgba(251, 113, 133, 0.28);
         border-radius: 14px;
         padding: 14px 16px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
     }
-    @media (max-width: 640px) {
+
+    @media (max-width: 768px) {
         .hero-card {
-            padding: 16px;
-            gap: 12px;
+            padding: 18px;
+            gap: 14px;
+        }
+        .hero-title {
+            font-size: 22px;
+        }
+        .hero-orbit-wrap {
+            flex: 0 0 124px;
+            width: 124px;
+            height: 124px;
         }
         .hero-photo {
-            flex: 0 0 120px;
-            width: 120px;
-            height: 120px;
-        }
-        .hero-card h2 {
-            font-size: 21px !important;
-            line-height: 1.22 !important;
+            width: 108px;
+            height: 108px;
         }
         .rc-strip {
-            grid-template-columns: 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
     @media (prefers-reduced-motion: reduce) {
-        .hero-photo {
+        .hero-orbit-ring, .rc-status-dot {
             animation: none !important;
-            transition: none !important;
         }
     }
     </style>
@@ -385,11 +494,11 @@ def estimate_sop_signals(text: str) -> dict:
         ]
     )
     if risk_hits >= 2:
-        signal = "High-Risk Cues"
+        signal = "HIGH RISK CUES"
     elif control_hits >= 3:
-        signal = "Strong Controls"
+        signal = "STRONG CONTROLS"
     else:
-        signal = "Mixed / Review"
+        signal = "REVIEW REQUIRED"
     return {"words": words, "signal": signal}
 
 
@@ -433,13 +542,44 @@ Evaluate against CDSCO Revised Schedule M (2023) requirements and ICH Q9 Quality
     return ComplianceReport.model_validate_json(response.text)
 
 
+def build_score_gauge(score: int) -> go.Figure:
+    bar_color = "#34D399" if score >= 80 else ("#F59E0B" if score >= 55 else "#FB7185")
+    fig = go.Figure(
+        go.Indicator(
+            mode="gauge+number",
+            value=score,
+            number={"suffix": "%", "font": {"color": "#FFF5F5", "size": 38}},
+            title={"text": "GMP Readiness Index", "font": {"color": "#FDA4AF", "size": 14}},
+            gauge={
+                "axis": {"range": [0, 100], "tickcolor": "#CBB5B0", "tickfont": {"color": "#CBB5B0"}},
+                "bar": {"color": bar_color, "thickness": 0.32},
+                "bgcolor": "#191216",
+                "borderwidth": 1,
+                "bordercolor": "#3F1D2B",
+                "steps": [
+                    {"range": [0, 55], "color": "rgba(225, 29, 72, 0.22)"},
+                    {"range": [55, 80], "color": "rgba(245, 158, 11, 0.18)"},
+                    {"range": [80, 100], "color": "rgba(16, 185, 129, 0.18)"},
+                ],
+            },
+        )
+    )
+    fig.update_layout(
+        paper_bgcolor="#140C10",
+        font={"color": "#FFF5F5"},
+        margin=dict(l=24, r=24, t=42, b=18),
+        height=310,
+    )
+    return fig
+
+
 def build_radar_chart(scores: PillarScores) -> go.Figure:
     categories = [
         "QMS & ICH Q9",
-        "Premises & Contamination",
-        "Storage & Warehouse",
-        "Equipment & Calibration",
-        "Documentation (ALCOA+)",
+        "Premises",
+        "Warehouse",
+        "Equipment",
+        "ALCOA+",
         "Personnel & IPM",
     ]
     values = [
@@ -468,11 +608,11 @@ def build_radar_chart(scores: PillarScores) -> go.Figure:
             radialaxis=dict(visible=True, range=[0, 100], gridcolor="#3F1D2B", tickfont=dict(color="#CBB5B0")),
             angularaxis=dict(gridcolor="#3F1D2B", tickfont=dict(color="#FFF5F5", size=11)),
         ),
-        paper_bgcolor="#160E13",
+        paper_bgcolor="#140C10",
         font=dict(color="#FFF5F5"),
         showlegend=False,
-        margin=dict(l=46, r=46, t=34, b=34),
-        height=390,
+        margin=dict(l=42, r=42, t=30, b=30),
+        height=310,
     )
     return fig
 
@@ -546,19 +686,12 @@ def build_pdf_report(
 # --- Session State Initialization ---
 if "sop_text" not in st.session_state:
     st.session_state.sop_text = FAULTY_SOP
-if "show_intro" not in st.session_state:
-    st.session_state.show_intro = False
 if "last_report" not in st.session_state:
     st.session_state.last_report = None
 
-# --- Sidebar: Audit Control Panel ---
+# --- Sidebar: Advanced Audit Configuration ---
 with st.sidebar:
-    if st.button("🏠 Replay Intro Screen", use_container_width=True):
-        st.session_state.show_intro = True
-
-    st.divider()
     st.subheader("⚙️ Audit Control Panel")
-
     api_key_override = st.text_input(
         "🔑 Gemini API Key (Optional override)",
         type="password",
@@ -575,33 +708,26 @@ with st.sidebar:
     )
     scope = st.selectbox("📋 Schedule M Scope", SCOPE_OPTIONS, index=0)
 
-    st.divider()
-    st.subheader("⚡ 1-Click Competition Demos")
-    if st.button("🔴 Load Faulty SOP (High Risk)", use_container_width=True):
-        st.session_state.sop_text = FAULTY_SOP
-        st.session_state.last_report = None
-    if st.button("🟠 Load Partial SOP (Medium Risk)", use_container_width=True):
-        st.session_state.sop_text = PARTIAL_SOP
-        st.session_state.last_report = None
-    if st.button("🟢 Load Compliant SOP (Audit Ready)", use_container_width=True):
-        st.session_state.sop_text = COMPLIANT_SOP
-        st.session_state.last_report = None
-
-# --- Top Status Strip ---
+# --- Top Futuristic HUD Bar ---
 st.markdown(
     f"""
-    <div class="rc-topbar">
-        <div><span class="rc-dot"></span><strong>REGICOMP GMP ENGINE</strong> • CDSCO Revised Schedule M &amp; ICH Q9</div>
-        <div>Model: <strong>{selected_model}</strong></div>
+    <div class="rc-hud-bar">
+        <div><span class="rc-status-dot"></span><strong>REGICOMP // COMMAND CENTER</strong> • CDSCO REVISED SCHEDULE M (2023)</div>
+        <div class="rc-hud-tag">ENGINE: {selected_model.upper()}</div>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-# --- Main Hero Header ---
+# --- Main Hero Card with Orbital Badge ---
 hero_img_uri = load_hero_image_data_uri("images_1.jpg")
 hero_photo_html = (
-    f'<div class="hero-photo"><img src="{hero_img_uri}" alt="RegiComp Compliance Visual" /></div>'
+    f"""
+    <div class="hero-orbit-wrap">
+        <div class="hero-orbit-ring"></div>
+        <div class="hero-photo"><img src="{hero_img_uri}" alt="RegiComp Audit Emblem" /></div>
+    </div>
+    """
     if hero_img_uri
     else ""
 )
@@ -609,11 +735,13 @@ hero_photo_html = (
 st.markdown(
     f"""
     <div class="hero-card">
+        <div class="hero-corner-tl"></div>
+        <div class="hero-corner-br"></div>
         <div class="hero-copy">
-            <div class="hero-pill">LIVE REGULATORY ENGINE • REVISED SCHEDULE M (2023) &amp; ICH Q9</div>
-            <h2 style="margin:0;color:#FFF5F5;">RegiComp — Pharmaceutical Compliance Suite</h2>
-            <p style="margin:8px 0 0;color:#E2CECA;font-size:14px;">
-                Autonomous GMP Gap Detection, ICH Q9 RPN Risk Engine, 6-Pillar Radar Analytics &amp; Boardroom Audit Reporting
+            <div class="hero-pill">AUTONOMOUS GMP INTELLIGENCE • ICH Q9 &amp; ALCOA+</div>
+            <h1 class="hero-title">RegiComp — Pharmaceutical Compliance Suite</h1>
+            <p class="hero-sub">
+                AI-driven Schedule M gap detection, RPN risk telemetry, 6-pillar radar analytics &amp; boardroom-ready PDF/CSV audit exports.
             </p>
         </div>
         {hero_photo_html}
@@ -622,75 +750,92 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- Context Strip ---
+# --- Live Telemetry Strip ---
 signals = estimate_sop_signals(st.session_state.sop_text)
 st.markdown(
     f"""
     <div class="rc-strip">
         <div class="rc-chip">
-            <div class="rc-chip-label">Active Facility</div>
+            <div class="rc-chip-label">Facility</div>
             <div class="rc-chip-val">{facility_name}</div>
         </div>
         <div class="rc-chip">
-            <div class="rc-chip-label">Document / SOP</div>
+            <div class="rc-chip-label">Document ID</div>
             <div class="rc-chip-val">{sop_no}</div>
         </div>
         <div class="rc-chip">
-            <div class="rc-chip-label">Draft Telemetry</div>
-            <div class="rc-chip-val">{signals["words"]} words • {signals["signal"]}</div>
+            <div class="rc-chip-label">Draft Length</div>
+            <div class="rc-chip-val">{signals["words"]} words</div>
+        </div>
+        <div class="rc-chip">
+            <div class="rc-chip-label">Pre-Scan Signal</div>
+            <div class="rc-chip-val">{signals["signal"]}</div>
         </div>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-if st.session_state.show_intro:
-    st.info("Welcome to RegiComp — upload a PDF SOP/BMR or load a demo SOP from the sidebar, then tap Launch AI Compliance Scan.")
-    if st.button("Dismiss Intro"):
-        st.session_state.show_intro = False
+# --- Inline 1-Click Demo Switcher ---
+st.markdown('<div class="rc-section-head">⚡ Quick Simulation Presets</div>', unsafe_allow_html=True)
+d1, d2, d3 = st.columns(3)
+with d1:
+    if st.button("🔴 Faulty SOP (High Risk)", use_container_width=True):
+        st.session_state.sop_text = FAULTY_SOP
+        st.session_state.last_report = None
+        st.rerun()
+with d2:
+    if st.button("🟠 Partial SOP (Medium Risk)", use_container_width=True):
+        st.session_state.sop_text = PARTIAL_SOP
+        st.session_state.last_report = None
+        st.rerun()
+with d3:
+    if st.button("🟢 Compliant SOP (Audit Ready)", use_container_width=True):
+        st.session_state.sop_text = COMPLIANT_SOP
+        st.session_state.last_report = None
         st.rerun()
 
-# --- Inputs ---
-with st.container():
-    uploaded_pdf = st.file_uploader("📁 Upload SOP / BMR / Checklist (PDF)", type=["pdf"])
-    if uploaded_pdf is not None:
-        try:
-            extracted = extract_pdf_text(uploaded_pdf)
-            if extracted:
-                st.session_state.sop_text = extracted
-                st.success(f"Extracted {len(extracted)} characters from {uploaded_pdf.name}")
-            else:
-                st.warning("PDF mein selectable text nahi mila (scanned PDF ho sakta hai). Kripya text paste karein.")
-        except Exception as exc:
-            st.error(f"PDF read error: {exc}")
-
-    sop_text_input = st.text_area(
-        "✍️ SOP / Document Text (ya sidebar se Demo load karo):",
-        key="sop_text",
-        height=180,
-    )
-
-    if st.button("🚀 Launch AI Compliance Scan", type="primary", use_container_width=True):
-        resolved_key = get_api_key(api_key_override)
-        if not resolved_key:
-            st.error("Gemini API Key missing hai. Sidebar mein key paste karein ya Streamlit Secrets mein GEMINI_API_KEY set karein.")
-        elif not sop_text_input.strip():
-            st.warning("Scan launch karne ke liye SOP / Document text enter karein ya PDF upload karein.")
+# --- Input Console ---
+st.markdown('<div class="rc-section-head">📡 SOP Ingestion Console</div>', unsafe_allow_html=True)
+uploaded_pdf = st.file_uploader("Upload SOP / BMR / Checklist (PDF)", type=["pdf"])
+if uploaded_pdf is not None:
+    try:
+        extracted = extract_pdf_text(uploaded_pdf)
+        if extracted:
+            st.session_state.sop_text = extracted
+            st.success(f"Extracted {len(extracted)} characters from {uploaded_pdf.name}")
         else:
-            with st.spinner(f"Running {selected_model} Revised Schedule M & ICH Q9 audit..."):
-                try:
-                    st.session_state.last_report = run_compliance_scan(
-                        api_key=resolved_key,
-                        model_name=selected_model,
-                        facility_name=facility_name,
-                        sop_no=sop_no,
-                        scope=scope,
-                        document_text=sop_text_input,
-                    )
-                except Exception as exc:
-                    st.error(f"Error aaya: {exc}")
+            st.warning("PDF mein selectable text nahi mila (scanned PDF ho sakta hai). Kripya text paste karein.")
+    except Exception as exc:
+        st.error(f"PDF read error: {exc}")
 
-# --- Audit Results ---
+sop_text_input = st.text_area(
+    "Active SOP / Document Payload",
+    key="sop_text",
+    height=175,
+)
+
+if st.button("🚀 INITIATE AI COMPLIANCE SCAN", type="primary", use_container_width=True):
+    resolved_key = get_api_key(api_key_override)
+    if not resolved_key:
+        st.error("Gemini API Key missing hai. Sidebar mein key paste karein ya Streamlit Secrets mein GEMINI_API_KEY set karein.")
+    elif not sop_text_input.strip():
+        st.warning("Scan launch karne ke liye SOP / Document text enter karein ya PDF upload karein.")
+    else:
+        with st.spinner(f"Running {selected_model} Revised Schedule M & ICH Q9 telemetry audit..."):
+            try:
+                st.session_state.last_report = run_compliance_scan(
+                    api_key=resolved_key,
+                    model_name=selected_model,
+                    facility_name=facility_name,
+                    sop_no=sop_no,
+                    scope=scope,
+                    document_text=sop_text_input,
+                )
+            except Exception as exc:
+                st.error(f"Error aaya: {exc}")
+
+# --- Audit Results Console ---
 report: ComplianceReport | None = st.session_state.last_report
 if report is not None:
     rpn_rows = []
@@ -713,19 +858,19 @@ if report is not None:
     df_gaps = pd.DataFrame(rpn_rows) if rpn_rows else pd.DataFrame()
     max_rpn = max((row["RPN"] for row in rpn_rows), default=0)
 
-    st.divider()
-    c1, c2, c3, c4 = st.columns(4)
-    with c1:
+    st.markdown('<div class="rc-section-head">🛡️ Live Audit Telemetry</div>', unsafe_allow_html=True)
+    m1, m2, m3, m4 = st.columns(4)
+    with m1:
         st.metric("Compliance Score", f"{report.overall_compliance_score}%")
-    with c2:
+    with m2:
         st.metric("Risk Classification", report.risk_classification)
-    with c3:
+    with m3:
         st.metric("Peak ICH Q9 RPN", str(max_rpn))
-    with c4:
+    with m4:
         st.metric("Open GMP Gaps", str(len(report.findings)))
 
-    tab_overview, tab_register, tab_cards = st.tabs(
-        ["📊 Overview & Radar", "📋 CAPA Register", "🔎 Clause Cards"]
+    tab_overview, tab_matrix, tab_cards = st.tabs(
+        ["📊 Command Overview", "📋 CAPA Matrix", "🔎 Clause Cards"]
     )
 
     with tab_overview:
@@ -734,8 +879,11 @@ if report is not None:
         st.write(report.executive_summary)
         st.markdown("</div>", unsafe_allow_html=True)
 
-        st.subheader("6-Pillar Schedule M Radar Analytics")
-        st.plotly_chart(build_radar_chart(report.pillar_scores), use_container_width=True)
+        g_col, r_col = st.columns(2)
+        with g_col:
+            st.plotly_chart(build_score_gauge(report.overall_compliance_score), use_container_width=True)
+        with r_col:
+            st.plotly_chart(build_radar_chart(report.pillar_scores), use_container_width=True)
 
         pillar_map = {
             "QMS & ICH Q9": report.pillar_scores.quality_management_qrm,
@@ -751,7 +899,7 @@ if report is not None:
                 st.caption(f"{label} — **{score}/100**")
                 st.progress(max(0, min(100, int(score))))
 
-    with tab_register:
+    with tab_matrix:
         if not df_gaps.empty:
             tier_filter = st.multiselect(
                 "Filter by RPN Tier",

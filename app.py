@@ -31,7 +31,7 @@ st.set_page_config(
 LANGUAGES = {
     "English": {
         "lang_label": "🌐 Language Centre",
-        "auth_title": "Sign In to RegiComp",
+        "auth_title": "RegiComp Sign In",
         "auth_sub": "Each user's audit history and CAPA records are stored privately with Row Level Security.",
         "login_tab": "🔐 Login",
         "signup_tab": "✨ Create Account",
@@ -88,7 +88,7 @@ LANGUAGES = {
     },
     "हिन्दी (Hindi)": {
         "lang_label": "🌐 भाषा केंद्र",
-        "auth_title": "RegiComp में साइन इन करें",
+        "auth_title": "RegiComp लॉगिन",
         "auth_sub": "प्रत्येक उपयोगकर्ता का ऑडिट इतिहास और CAPA डेटा Row Level Security के साथ सुरक्षित रहता है।",
         "login_tab": "🔐 लॉगिन",
         "signup_tab": "✨ नया खाता बनाएं",
@@ -145,7 +145,7 @@ LANGUAGES = {
     },
     "मराठी (Marathi)": {
         "lang_label": "🌐 भाषा केंद्र",
-        "auth_title": "RegiComp मध्ये साइन इन करा",
+        "auth_title": "RegiComp लॉगिन",
         "auth_sub": "प्रत्येक वापरकर्त्याचा ऑडिट इतिहास आणि CAPA नोंदी Row Level Security सह खाजगी राहतात.",
         "login_tab": "🔐 लॉगिन",
         "signup_tab": "✨ नवीन खाते तयार करा",
@@ -294,6 +294,8 @@ st.markdown(
     @media (max-width: 768px) { .rc-summary-grid { grid-template-columns: 1fr; } }
     .rc-summary-box { background: rgba(16, 9, 13, 0.94); border: 1px solid rgba(251, 113, 133, 0.28); border-radius: 12px; padding: 12px 14px; }
     .rc-auth-card { max-width: 480px; margin: 24px auto 14px auto; padding: 22px 24px; border-radius: 18px; background: linear-gradient(135deg, rgba(28, 14, 21, 0.97) 0%, rgba(15, 8, 12, 0.99) 100%); border: 1px solid rgba(251, 113, 133, 0.45); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65); text-align: center; }
+    .rc-auth-title { margin: 8px 0 6px; font-size: clamp(20px, 4.2vw, 28px); font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; color: #FFF5F5; white-space: nowrap; }
+    .rc-auth-divider { width: 56px; height: 2px; margin: 8px auto 10px; border-radius: 999px; background: linear-gradient(90deg, transparent, #FB7185, transparent); }
     .rc-scan-hud { position: relative; overflow: hidden; margin-top: 12px; margin-bottom: 14px; padding: 15px 18px; border-radius: 15px; background: linear-gradient(135deg, rgba(34, 13, 22, 0.96) 0%, rgba(16, 9, 13, 0.98) 100%); border: 1px solid rgba(251, 113, 133, 0.55); }
     .rc-scan-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .rc-scan-title { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 800; color: #FFF5F5; }
@@ -452,9 +454,10 @@ def render_auth_gate():
     st.markdown(
         f"""
         <div class="rc-auth-card">
-            <div class="hero-pill">REGICOMP // PRIVATE VAULT AUTH</div>
-            <h2 style="margin:6px 0 4px;color:#FFF5F5;">{t("auth_title")}</h2>
-            <p style="margin:0;color:#D6C1BD;font-size:13px;">{t("auth_sub")}</p>
+            <div class="hero-pill">REGICOMP • PRIVATE VAULT</div>
+            <h2 class="rc-auth-title">{t("auth_title")}</h2>
+            <div class="rc-auth-divider"></div>
+            <p style="margin:0;color:#D6C1BD;font-size:13px;line-height:1.5;">{t("auth_sub")}</p>
         </div>
         """,
         unsafe_allow_html=True,

@@ -14,6 +14,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
+from supabase import create_client
 
 st.set_page_config(
     page_title="RegiComp | Schedule M Intelligence",
@@ -288,6 +289,18 @@ st.markdown(
         border-radius: 16px;
         padding: 16px 20px;
         margin-bottom: 14px;
+    }
+
+    /* Auth Card */
+    .rc-auth-card {
+        max-width: 480px;
+        margin: 24px auto 14px auto;
+        padding: 22px 24px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(28, 14, 21, 0.97) 0%, rgba(15, 8, 12, 0.99) 100%);
+        border: 1px solid rgba(251, 113, 133, 0.45);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+        text-align: center;
     }
 
     /* Futuristic Scan HUD Loader */
@@ -594,16 +607,147 @@ def load_hero_image_data_uri(filename: str = "images_1.jpg") -> str | None:
     return f"data:{mime};base64,{encoded}"
 
 
+def get_secret_or_env(name: str) -> str:
+    try:
+        val = st.secrets.get(name, "")
+        if val:
+            return str(val).strip()
+    except Exception:
+        pass
+    return os.environ.get(name, "").strip()
+
+
 def get_api_key(override_key: str) -> str:
     if override_key and override_key.strip():
         return override_key.strip()
+    return get_secret_or_env("GEMINI_API_KEY")
+
+
+# --- Supabase Auth & Private Vault Helpers ---
+@st.cache_resource
+def get_supabase_client():
+    url = get_secret_or_env("SUPABASE_URL")
+    key = get_secret_or_env("SUPABASE_ANON_KEY")
+    if not url or not key:
+        return None
+    return create_client(url, key)
+
+
+def get_authed_db():
+    client = get_supabase_client()
+    session = st.session_state.get("auth_session")
+    if client and session and getattr(session, "access_token", None):
+        client.postgrest.auth(session.access_token)
+    return client
+
+
+def render_auth_gate():
+    st.markdown(
+        """
+        <div class="rc-auth-card">
+            <div class="hero-pill">REGICOMP // PRIVATE VAULT AUTH</div>
+            <h2 style="margin:6px 0 4px;color:#FFF5F5;">Sign In to RegiComp</h2>
+            <p style="margin:0;color:#D6C1BD;font-size:13px;">
+                Har user ka audit history aur CAPA data RLS ke saath privately store hota hai.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    client = get_supabase_client()
+    if client is None:
+        st.error(
+            "Supabase Secrets missing hain. Streamlit Cloud Settings -> Secrets mein "
+            "`SUPABASE_URL` aur `SUPABASE_ANON_KEY` set karein."
+        )
+        st.stop()
+
+    _, center, _ = st.columns([1, 1.8, 1])
+    with center:
+        tab_login, tab_signup = st.tabs(["🔐 Login", "✨ Create Account"])
+
+        with tab_login:
+            with st.form("rc_login_form"):
+                email = st.text_input("Email", placeholder="auditor@company.com")
+                password = st.text_input("Password", type="password", placeholder="••••••••")
+                if st.form_submit_button("Sign In", type="primary", use_container_width=True):
+                    try:
+                        res = client.auth.sign_in_with_password(
+                            {"email": email.strip(), "password": password}
+                        )
+                        st.session_state.auth_session = res.session
+                        st.session_state.last_report = None
+                        st.rerun()
+                    except Exception as exc:
+                        st.error(f"Login failed: {exc}")
+
+        with tab_signup:
+            with st.form("rc_signup_form"):
+                su_email = st.text_input("Email", key="rc_su_email", placeholder="newuser@company.com")
+                su_pass = st.text_input("Password (min 6 chars)", type="password", key="rc_su_pass")
+                if st.form_submit_button("Create Private Account", use_container_width=True):
+                    try:
+                        res = client.auth.sign_up(
+                            {"email": su_email.strip(), "password": su_pass}
+                        )
+                        if res.session:
+                            st.session_state.auth_session = res.session
+                            st.session_state.last_report = None
+                            st.rerun()
+                        st.success("Account ban gaya! Email verify karke Login tab se sign in karein.")
+                    except Exception as exc:
+                        st.error(f"Sign up failed: {exc}")
+
+
+def save_audit_record(
+    authed_db,
+    user_id: str,
+    facility: str,
+    doc_id: str,
+    scope_val: str,
+    report_obj: ComplianceReport,
+    max_rpn: int,
+) -> tuple[bool, str]:
     try:
-        secret_key = st.secrets.get("GEMINI_API_KEY", "")
-        if secret_key:
-            return str(secret_key).strip()
+        authed_db.table("audit_records").insert({
+            "user_id": user_id,
+            "facility_name": facility,
+            "document_id": doc_id,
+            "risk_level": report_obj.risk_classification,
+            "rpn_score": int(max_rpn),
+            "summary_json": {
+                "scope": scope_val,
+                "score": report_obj.overall_compliance_score,
+                "executive_summary": report_obj.executive_summary,
+                "report": report_obj.model_dump(),
+            },
+        }).execute()
+        return True, "Saved to your private vault."
+    except Exception as exc:
+        return False, str(exc)
+
+
+def load_my_audit_records(authed_db) -> list[dict]:
+    try:
+        resp = (
+            authed_db.table("audit_records")
+            .select("id, facility_name, document_id, risk_level, rpn_score, summary_json, created_at")
+            .order("created_at", desc=True)
+            .limit(50)
+            .execute()
+        )
+        return resp.data or []
     except Exception:
-        pass
-    return os.environ.get("GEMINI_API_KEY", "").strip()
+        return []
+
+
+def delete_audit_record(authed_db, record_id: str) -> tuple[bool, str]:
+    try:
+        authed_db.table("audit_records").delete().eq("id", record_id).execute()
+        return True, "Record deleted."
+    except Exception as exc:
+        return False, str(exc)
 
 
 def extract_pdf_text(uploaded_file) -> str:
@@ -816,13 +960,35 @@ def build_pdf_report(report: ComplianceReport, facility_name: str, sop_no: str, 
 
 
 # --- Session State Initialization ---
+if "auth_session" not in st.session_state:
+    st.session_state.auth_session = None
 if "sop_text" not in st.session_state:
     st.session_state.sop_text = FAULTY_SOP
 if "last_report" not in st.session_state:
     st.session_state.last_report = None
 
+# --- Enforce Private User Login Gate ---
+if not st.session_state.auth_session:
+    render_auth_gate()
+    st.stop()
+
+current_user = st.session_state.auth_session.user
+authed_db = get_authed_db()
+
 # --- Sidebar ---
 with st.sidebar:
+    st.caption(f"👤 {getattr(current_user, 'email', 'Authenticated User')}")
+    if st.button("🚪 Logout", use_container_width=True):
+        try:
+            sb = get_supabase_client()
+            if sb:
+                sb.auth.sign_out()
+        except Exception:
+            pass
+        st.session_state.auth_session = None
+        st.session_state.last_report = None
+        st.rerun()
+    st.divider()
     st.subheader("⚙️ Audit Control Panel")
     api_key_override = st.text_input("🔑 Gemini API Key (Optional override)", type="password")
     selected_model = st.selectbox("🤖 Gemini Model", MODEL_OPTIONS, index=0)
@@ -834,6 +1000,7 @@ with st.sidebar:
 st.markdown(
     '<div class="rc-hud-bar">'
     '<div><span class="rc-status-dot"></span><strong>REGICOMP // COMMAND CENTER</strong> • CDSCO REVISED SCHEDULE M (2023)</div>'
+    f'<div>VAULT: {getattr(current_user, "email", "PRIVATE")}</div>'
     '</div>',
     unsafe_allow_html=True,
 )
@@ -911,10 +1078,33 @@ if st.button("🚀 INITIATE AI COMPLIANCE SCAN", type="primary", use_container_w
         status_slot = st.empty()
         status_slot.markdown(render_scan_hud(selected_model, sop_no), unsafe_allow_html=True)
         try:
-            st.session_state.last_report = run_compliance_scan(
-                api_key=resolved_key, model_name=selected_model, facility_name=facility_name,
-                sop_no=sop_no, scope=scope, document_text=sop_text_input,
+            scanned = run_compliance_scan(
+                api_key=resolved_key,
+                model_name=selected_model,
+                facility_name=facility_name,
+                sop_no=sop_no,
+                scope=scope,
+                document_text=sop_text_input,
             )
+            st.session_state.last_report = scanned
+            peak_rpn = max(
+                (g.severity * g.occurrence * g.detection for g in scanned.findings),
+                default=0,
+            )
+            if authed_db is not None:
+                ok, msg = save_audit_record(
+                    authed_db=authed_db,
+                    user_id=current_user.id,
+                    facility=facility_name,
+                    doc_id=sop_no,
+                    scope_val=scope,
+                    report_obj=scanned,
+                    max_rpn=peak_rpn,
+                )
+                if ok:
+                    st.toast("Audit saved to your private vault.")
+                else:
+                    st.warning(f"Scan complete, par vault save error: {msg}")
         except Exception as exc:
             st.error(f"Error aaya: {exc}")
         finally:
@@ -1009,3 +1199,45 @@ if report is not None:
         "📄 Download Boardroom Audit Report (PDF)",
         pdf_bytes, "RegiComp_Audit_Report.pdf", "application/pdf", use_container_width=True,
     )
+
+# --- Private Saved Audits Vault (Per-User RLS) ---
+st.markdown('<div class="rc-section-head">🗄️ My Private Saved Audits</div>', unsafe_allow_html=True)
+saved_records = load_my_audit_records(authed_db) if authed_db is not None else []
+if not saved_records:
+    st.caption("Abhi tak koi private audit save nahi hua. Upar scan run karte hi automatically save ho jayega.")
+else:
+    vault_rows = [
+        {
+            "Facility": r.get("facility_name", ""),
+            "Document": r.get("document_id", ""),
+            "Risk": r.get("risk_level", ""),
+            "Peak RPN": r.get("rpn_score", 0),
+            "Score": (r.get("summary_json") or {}).get("score", "-"),
+            "Saved At": str(r.get("created_at", ""))[:19],
+        }
+        for r in saved_records
+    ]
+    st.dataframe(pd.DataFrame(vault_rows), use_container_width=True, hide_index=True)
+
+    options = {
+        f"{r.get('document_id', 'DOC')} • {str(r.get('created_at', ''))[:16]}": r
+        for r in saved_records
+        if r.get("id")
+    }
+    if options:
+        picked_label = st.selectbox("Open or Delete a Saved Audit", list(options.keys()))
+        picked_rec = options[picked_label]
+        c_open, c_del = st.columns(2)
+        with c_open:
+            if st.button("📂 Load Into Report View", use_container_width=True):
+                payload = (picked_rec.get("summary_json") or {}).get("report")
+                if payload:
+                    st.session_state.last_report = ComplianceReport.model_validate(payload)
+                    st.rerun()
+        with c_del:
+            if st.button("🗑️ Delete Record", use_container_width=True):
+                ok, msg = delete_audit_record(authed_db, picked_rec["id"])
+                if ok:
+                    st.rerun()
+                else:
+                    st.error(msg)

@@ -168,7 +168,7 @@ LANGUAGES = {
         "empty_sop": "स्कॅन सुरू करण्यासाठी SOP मजकूर टाका किंवा PDF अपलोड करा.",
         "saved_toast": "ऑडिट खाजगी वॉल्टमध्ये सेव्ह झाले.",
         "save_error": "स्कॅन पूर्ण झाले, पण वॉल्टमध्ये सेव्ह करता आले नाही",
-        "scan_error": "स्कॅन त्रुटि",
+        "scan_error": "स्कॅन त्रुटी",
         "no_gaps": "कोणतीही GMP त्रुटी आढळली नाही.",
         "download_pdf": "📄 बोर्डरूम ऑडिट अहवाल डाउनलोड करा (PDF)",
         "history_head": "🕒 मागील ऑडिट इतिहास",
@@ -200,13 +200,11 @@ st.markdown(
     @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
     @keyframes scanSweep { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
 
-    html, body, .stApp, .main, [data-testid="stAppViewContainer"] {
+    html, body, .stApp, [data-testid="stAppViewContainer"], .main, section.main {
         overscroll-behavior-y: contain !important;
         -webkit-overflow-scrolling: touch !important;
-        background-color: #090608 !important;
-    }
-    [data-testid="stAppViewContainer"], .main, .block-container {
         touch-action: pan-y pinch-zoom !important;
+        background-color: #090608 !important;
     }
     .stApp {
         background-color: #090608;
@@ -228,7 +226,6 @@ st.markdown(
         padding-bottom: 4.5rem !important;
         max-width: 1180px;
     }
-    /* Clear top-right corner so Streamlit bottom badge never covers Language Centre */
     div[data-testid="stPopover"] {
         position: fixed !important;
         top: 68px !important;
@@ -1005,7 +1002,6 @@ if report is not None:
     pdf_bytes = build_pdf_report(report, facility_name, sop_no, scope)
     st.download_button(t("download_pdf"), pdf_bytes, "RegiComp_Audit_Report.pdf", "application/pdf", width="stretch")
 
-# --- Past Audits History Section ---
 st.markdown(f'<div class="rc-section-head">{t("history_head")}</div>', unsafe_allow_html=True)
 saved_records = load_my_audit_records(authed_db) if authed_db is not None else []
 if not saved_records:

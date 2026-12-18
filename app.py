@@ -23,7 +23,168 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# --- Futuristic Cyber-Pharma Command Center Theme (Toolbar Preserved + Clearance) ---
+# --- Language Centre Dictionary ---
+LANGUAGES = {
+    "English": {
+        "lang_label": "🌐 Language Centre",
+        "auth_title": "Sign In to RegiComp",
+        "auth_sub": "Each user's audit history and CAPA records are stored privately with Row Level Security.",
+        "login_tab": "🔐 Login",
+        "signup_tab": "✨ Create Account",
+        "email_label": "Email",
+        "password_label": "Password",
+        "password_new_label": "Password (min 6 characters)",
+        "sign_in_btn": "Sign In",
+        "create_acc_btn": "Create Private Account",
+        "signup_success": "Account created successfully. Please verify your email and sign in from the Login tab.",
+        "login_failed": "Login failed",
+        "signup_failed": "Sign up failed",
+        "missing_supabase": "Supabase secrets are missing. Please set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in Streamlit Cloud Settings -> Secrets.",
+        "logout_btn": "🚪 Logout",
+        "control_panel": "⚙️ Audit Control Panel",
+        "api_key_label": "🔑 Gemini API Key (Optional override)",
+        "model_label": "🤖 Gemini Model",
+        "facility_label": "🏭 Facility Name",
+        "doc_label": "📄 Document / SOP No.",
+        "scope_label": "📋 Schedule M Scope",
+        "hero_sub": "Actionable Schedule M gap triage, ranked pillar deficits, RPN SLA queues & boardroom exports.",
+        "presets_head": "⚡ Quick Simulation Presets",
+        "preset_faulty": "🔴 Faulty SOP (High Risk)",
+        "preset_partial": "🟠 Partial SOP (Medium Risk)",
+        "preset_compliant": "🟢 Compliant SOP (Audit Ready)",
+        "ingestion_head": "📡 SOP Ingestion Console",
+        "upload_label": "Upload SOP / BMR / Checklist (PDF)",
+        "pdf_extracted": "Extracted {count} characters from {name}",
+        "pdf_no_text": "No selectable text found in the PDF (it may be a scanned document). Please paste the text manually.",
+        "pdf_error": "PDF read error",
+        "sop_area_label": "Active SOP / Document Payload",
+        "scan_btn": "🚀 INITIATE AI COMPLIANCE SCAN",
+        "missing_gemini": "Gemini API key is missing. Enter it in the sidebar or set GEMINI_API_KEY in Streamlit Secrets.",
+        "empty_sop": "Please enter SOP / document text or upload a PDF to initiate the scan.",
+        "saved_toast": "Audit saved to your private vault.",
+        "save_error": "Scan completed, but failed to save to vault",
+        "scan_error": "Scan error",
+        "no_gaps": "No GMP gaps identified.",
+        "download_pdf": "📄 Download Boardroom Audit Report (PDF)",
+        "vault_head": "🗄️ My Private Saved Audits",
+        "vault_empty": "No private audits saved yet. Run a scan above to save it automatically.",
+        "vault_select": "Open or Delete a Saved Audit",
+        "vault_load": "📂 Load Into Report View",
+        "vault_delete": "🗑️ Delete Record",
+        "scan_progress": "NEURAL GMP AUDIT IN PROGRESS",
+        "scan_eval": "Evaluating <strong>{sop}</strong> against Revised Schedule M (2023) &amp; ICH Q9...",
+    },
+    "हिन्दी (Hindi)": {
+        "lang_label": "🌐 भाषा केंद्र (Language Centre)",
+        "auth_title": "RegiComp में साइन इन करें",
+        "auth_sub": "प्रत्येक उपयोगकर्ता का ऑडिट इतिहास और CAPA डेटा निजी रूप से सुरक्षित रहता है।",
+        "login_tab": "🔐 लॉगिन",
+        "signup_tab": "✨ नया खाता बनाएं",
+        "email_label": "ईमेल",
+        "password_label": "पासवर्ड",
+        "password_new_label": "पासवर्ड (न्यूनतम 6 अक्षर)",
+        "sign_in_btn": "साइन इन करें",
+        "create_acc_btn": "निजी खाता बनाएं",
+        "signup_success": "खाता सफलतापूर्वक बन गया। कृपया अपना ईमेल सत्यापित करें और लॉगिन टैब से साइन इन करें।",
+        "login_failed": "लॉगिन विफल",
+        "signup_failed": "साइन अप विफल",
+        "missing_supabase": "Supabase सीक्रेट्स उपलब्ध नहीं हैं। कृपया Streamlit Cloud Settings -> Secrets में `SUPABASE_URL` और `SUPABASE_ANON_KEY` जोड़ें।",
+        "logout_btn": "🚪 लॉगआउट",
+        "control_panel": "⚙️ ऑडिट कंट्रोल पैनल",
+        "api_key_label": "🔑 Gemini API कुंजी (वैकल्पिक)",
+        "model_label": "🤖 Gemini मॉडल",
+        "facility_label": "🏭 प्लांट / सुविधा का नाम",
+        "doc_label": "📄 दस्तावेज़ / SOP नंबर",
+        "scope_label": "📋 शेड्यूल M दायरा",
+        "hero_sub": "शेड्यूल M गैप विश्लेषण, प्राथमिकता स्कोरिंग, RPN SLA कतार और बोर्डरूम PDF रिपोर्ट।",
+        "presets_head": "⚡ त्वरित सिमुलेशन प्रीसेट",
+        "preset_faulty": "🔴 त्रुटिपूर्ण SOP (उच्च जोखिम)",
+        "preset_partial": "🟠 आंशिक SOP (मध्यम जोखिम)",
+        "preset_compliant": "🟢 अनुपालन SOP (ऑडिट के लिए तैयार)",
+        "ingestion_head": "📡 SOP इनजेशन कंसोल",
+        "upload_label": "SOP / BMR / चेकलिस्ट अपलोड करें (PDF)",
+        "pdf_extracted": "{name} से {count} अक्षर निकाले गए",
+        "pdf_no_text": "PDF में चयन योग्य टेक्स्ट नहीं मिला (यह स्कैन की गई फ़ाइल हो सकती है)। कृपया टेक्स्ट मैनुअल रूप से पेस्ट करें।",
+        "pdf_error": "PDF पढ़ने में त्रुटि",
+        "sop_area_label": "सक्रिय SOP / दस्तावेज़ टेक्स्ट",
+        "scan_btn": "🚀 AI अनुपालन स्कैन शुरू करें",
+        "missing_gemini": "Gemini API कुंजी उपलब्ध नहीं है। साइडबार में डालें या Streamlit Secrets में GEMINI_API_KEY सेट करें।",
+        "empty_sop": "स्कैन शुरू करने के लिए कृपया SOP टेक्स्ट दर्ज करें या PDF अपलोड करें।",
+        "saved_toast": "ऑडिट आपके निजी वॉल्ट में सुरक्षित हो गया।",
+        "save_error": "स्कैन पूरा हुआ, पर वॉल्ट में सेव करने में त्रुटि हुई",
+        "scan_error": "स्कैन त्रुटि",
+        "no_gaps": "कोई GMP कमी नहीं मिली।",
+        "download_pdf": "📄 बोर्डरूम ऑडिट रिपोर्ट डाउनलोड करें (PDF)",
+        "vault_head": "🗄️ मेरे निजी सहेजे गए ऑडिट",
+        "vault_empty": "अभी तक कोई निजी ऑडिट सहेजा नहीं गया है। ऊपर स्कैन चलाते ही यह अपने आप सहेजा जाएगा।",
+        "vault_select": "सहेजे गए ऑडिट को खोलें या हटाएं",
+        "vault_load": "📂 रिपोर्ट व्यू में लोड करें",
+        "vault_delete": "🗑️ रिकॉर्ड हटाएं",
+        "scan_progress": "AI GMP ऑडिट प्रगति पर है",
+        "scan_eval": "संशोधित शेड्यूल M (2023) और ICH Q9 के विरुद्ध <strong>{sop}</strong> का मूल्यांकन हो रहा है...",
+    },
+    "मराठी (Marathi)": {
+        "lang_label": "🌐 भाषा केंद्र (Language Centre)",
+        "auth_title": "RegiComp मध्ये साइन इन करा",
+        "auth_sub": "प्रत्येक वापरकर्त्याचा ऑडिट इतिहास आणि CAPA डेटा खाजगीरीत्या सुरक्षित ठेवला जातो.",
+        "login_tab": "🔐 लॉगिन",
+        "signup_tab": "✨ नवीन खाते तयार करा",
+        "email_label": "ईमेल",
+        "password_label": "पासवर्ड",
+        "password_new_label": "पासवर्ड (किमान 6 अक्षरे)",
+        "sign_in_btn": "साइन इन करा",
+        "create_acc_btn": "खाजगी खाते तयार करा",
+        "signup_success": "खाते तयार झाले. कृपया ईमेल सत्यापित करून लॉगिन करा.",
+        "login_failed": "लॉगिन अयशस्वी",
+        "signup_failed": "साइन अप अयशस्वी",
+        "missing_supabase": "Supabase सीक्रेट्स नाहीत. Streamlit Cloud Secrets मध्ये `SUPABASE_URL` आणि `SUPABASE_ANON_KEY` सेट करा.",
+        "logout_btn": "🚪 लॉगआउट",
+        "control_panel": "⚙️ ऑडिट कंट्रोल पॅनेल",
+        "api_key_label": "🔑 Gemini API की (पर्यायी)",
+        "model_label": "🤖 Gemini मॉडेल",
+        "facility_label": "🏭 सुविधेचे नाव",
+        "doc_label": "📄 दस्तऐवज / SOP क्रमांक",
+        "scope_label": "📋 शेड्यूल M व्याप्ती",
+        "hero_sub": "शेड्यूल M गॅप विश्लेषण, रँक केलेले पिलर्स, RPN SLA रांगा आणि PDF अहवाल.",
+        "presets_head": "⚡ जलद सिम्युलेशन प्रीसेट",
+        "preset_faulty": "🔴 सदोष SOP (उच्च धोका)",
+        "preset_partial": "🟠 आंशिक SOP (मध्यम धोका)",
+        "preset_compliant": "🟢 सुसंगत SOP (ऑडिटसाठी तयार)",
+        "ingestion_head": "📡 SOP इनजेशन कंसोल",
+        "upload_label": "SOP / BMR / चेकलिस्ट अपलोड करा (PDF)",
+        "pdf_extracted": "{name} मधून {count} अक्षरे काढली गेली",
+        "pdf_no_text": "PDF मध्ये निवडता येणारा मजकूर आढळला नाही. कृपया मजकूर पेस्ट करा.",
+        "pdf_error": "PDF वाचताना त्रुटी",
+        "sop_area_label": "सक्रिय SOP / दस्तऐवज मजकूर",
+        "scan_btn": "🚀 AI अनुपालन स्कॅन सुरू करा",
+        "missing_gemini": "Gemini API की नाही. साइडबारमध्ये टाका किंवा Streamlit Secrets मध्ये सेट करा.",
+        "empty_sop": "स्कॅन सुरू करण्यासाठी SOP मजकूर टाका किंवा PDF अपलोड करा.",
+        "saved_toast": "ऑडिट तुमच्या खाजगी वॉल्टमध्ये सेव्ह झाले.",
+        "save_error": "स्कॅन पूर्ण झाले, पण वॉल्टमध्ये सेव्ह करता आले नाही",
+        "scan_error": "स्कॅन त्रुटी",
+        "no_gaps": "कोणतीही GMP त्रुटी आढळली नाही.",
+        "download_pdf": "📄 बोर्डरूम ऑडिट अहवाल डाउनलोड करा (PDF)",
+        "vault_head": "🗄️ माझे खाजगी जतन केलेले ऑडिट",
+        "vault_empty": "अद्याप कोणतेही ऑडिट जतन केलेले नाही.",
+        "vault_select": "जतन केलेले ऑडिट निवडा",
+        "vault_load": "📂 अहवालामध्ये लोड करा",
+        "vault_delete": "🗑️ रेकॉर्ड हटवा",
+        "scan_progress": "AI GMP ऑडिट सुरू आहे",
+        "scan_eval": "सुधारित शेड्यूल M (2023) आणि ICH Q9 नुसार <strong>{sop}</strong> तपासले जात आहे...",
+    },
+}
+
+if "ui_lang" not in st.session_state:
+    st.session_state.ui_lang = "English"
+
+
+def t(key: str, **kwargs) -> str:
+    lang_dict = LANGUAGES.get(st.session_state.ui_lang, LANGUAGES["English"])
+    template = lang_dict.get(key, LANGUAGES["English"].get(key, key))
+    return template.format(**kwargs) if kwargs else template
+
+
+# --- Futuristic Cyber-Pharma Command Center Theme ---
 st.markdown(
     """
     <style>
@@ -40,7 +201,6 @@ st.markdown(
         100% { transform: translateX(260%); }
     }
 
-    /* Smooth WebView scrolling & prevent rubber-band PTR interrupts */
     html, body, .stApp, .main, [data-testid="stAppViewContainer"] {
         overscroll-behavior-y: none !important;
         overscroll-behavior: contain !important;
@@ -71,7 +231,6 @@ st.markdown(
         max-width: 1180px;
     }
 
-    /* Top HUD Telemetry Bar */
     .rc-hud-bar {
         display: flex;
         flex-wrap: wrap;
@@ -100,7 +259,6 @@ st.markdown(
         animation: pulseDot 2s ease-in-out infinite;
     }
 
-    /* Futuristic Hero Card */
     .hero-card {
         position: relative;
         overflow: hidden;
@@ -119,34 +277,15 @@ st.markdown(
     .hero-card::before {
         content: "";
         position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 2px;
+        top: 0; left: 0; right: 0; height: 2px;
         background: linear-gradient(90deg, transparent, #E11D48, #FDA4AF, #FB7185, transparent);
     }
     .hero-corner-tl, .hero-corner-br {
-        position: absolute;
-        width: 16px;
-        height: 16px;
-        pointer-events: none;
+        position: absolute; width: 16px; height: 16px; pointer-events: none;
     }
-    .hero-corner-tl {
-        top: 10px;
-        left: 10px;
-        border-top: 2px solid #FB7185;
-        border-left: 2px solid #FB7185;
-    }
-    .hero-corner-br {
-        bottom: 10px;
-        right: 10px;
-        border-bottom: 2px solid #FB7185;
-        border-right: 2px solid #FB7185;
-    }
-    .hero-copy {
-        flex: 1 1 320px;
-        min-width: 0;
-    }
+    .hero-corner-tl { top: 10px; left: 10px; border-top: 2px solid #FB7185; border-left: 2px solid #FB7185; }
+    .hero-corner-br { bottom: 10px; right: 10px; border-bottom: 2px solid #FB7185; border-right: 2px solid #FB7185; }
+    .hero-copy { flex: 1 1 320px; min-width: 0; }
     .hero-pill {
         display: inline-block;
         background: rgba(251, 113, 133, 0.14);
@@ -164,360 +303,109 @@ st.markdown(
         font-size: clamp(21px, 3.2vw, 32px);
         line-height: 1.2;
         font-weight: 800;
-        word-break: normal;
-        overflow-wrap: break-word;
-        hyphens: none;
         background: linear-gradient(90deg, #FFFFFF 0%, #FFE4E6 55%, #FDA4AF 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }
-    .hero-sub {
-        margin: 9px 0 0;
-        color: #E2CECA;
-        font-size: 13.5px;
-        line-height: 1.5;
-    }
+    .hero-sub { margin: 9px 0 0; color: #E2CECA; font-size: 13.5px; line-height: 1.5; }
 
-    /* Orbital Halo Badge */
     .hero-orbit-wrap {
-        position: relative;
-        flex: 0 0 132px;
-        width: 132px;
-        height: 132px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        position: relative; flex: 0 0 132px; width: 132px; height: 132px;
+        display: flex; align-items: center; justify-content: center;
     }
     .hero-orbit-ring {
-        position: absolute;
-        inset: 0;
-        border-radius: 999px;
+        position: absolute; inset: 0; border-radius: 999px;
         border: 2px dashed rgba(251, 113, 133, 0.65);
         box-shadow: 0 0 22px rgba(225, 29, 72, 0.25);
-        will-change: transform;
         animation: haloSpin 18s linear infinite;
     }
     .hero-photo {
-        width: 114px;
-        height: 114px;
-        border-radius: 999px;
-        overflow: hidden;
-        border: 2px solid #FB7185;
-        background: #120B0E;
+        width: 114px; height: 114px; border-radius: 999px; overflow: hidden;
+        border: 2px solid #FB7185; background: #120B0E;
         box-shadow: 0 0 26px rgba(251, 113, 133, 0.42);
     }
-    .hero-photo img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        border-radius: 999px;
-        display: block;
-    }
+    .hero-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 999px; display: block; }
 
-    /* Telemetry Strip */
-    .rc-strip {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 10px;
-        margin-bottom: 18px;
-    }
+    .rc-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
     .rc-chip {
         background: linear-gradient(180deg, rgba(26, 16, 22, 0.92) 0%, rgba(16, 10, 13, 0.95) 100%);
-        border: 1px solid rgba(251, 113, 133, 0.22);
-        border-left: 3px solid #FB7185;
-        border-radius: 12px;
-        padding: 11px 14px;
+        border: 1px solid rgba(251, 113, 133, 0.22); border-left: 3px solid #FB7185;
+        border-radius: 12px; padding: 11px 14px;
     }
-    .rc-chip-label {
-        font-size: 10px;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: #CBB5B0;
-    }
-    .rc-chip-val {
-        font-size: 14px;
-        font-weight: 700;
-        color: #FFF5F5;
-        margin-top: 3px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
+    .rc-chip-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #CBB5B0; }
+    .rc-chip-val { font-size: 14px; font-weight: 700; color: #FFF5F5; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Section & Verdict Banners */
     .rc-section-head {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 12.5px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: #FDA4AF;
-        margin: 14px 0 8px;
+        display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700;
+        letter-spacing: 0.08em; text-transform: uppercase; color: #FDA4AF; margin: 14px 0 8px;
     }
     .rc-verdict {
-        border-radius: 16px;
-        padding: 16px 20px;
-        margin-bottom: 14px;
+        border-radius: 16px; padding: 16px 20px; margin-bottom: 14px;
         border: 1px solid rgba(251, 113, 133, 0.45);
         background: linear-gradient(135deg, rgba(64, 14, 28, 0.92) 0%, rgba(20, 11, 16, 0.97) 100%);
     }
-    .rc-verdict.warn {
-        border-color: rgba(245, 158, 11, 0.55);
-        background: linear-gradient(135deg, rgba(58, 36, 12, 0.88) 0%, rgba(20, 13, 14, 0.97) 100%);
-    }
-    .rc-verdict.ok {
-        border-color: rgba(52, 211, 153, 0.55);
-        background: linear-gradient(135deg, rgba(12, 54, 41, 0.88) 0%, rgba(14, 19, 17, 0.97) 100%);
-    }
-    .rc-verdict-title {
-        font-size: 15px;
-        font-weight: 800;
-        letter-spacing: 0.05em;
-        color: #FFF5F5;
-    }
-    .rc-verdict-sub {
-        font-size: 13px;
-        color: #E2CECA;
-        margin-top: 5px;
-        line-height: 1.45;
-    }
+    .rc-verdict.warn { border-color: rgba(245, 158, 11, 0.55); background: linear-gradient(135deg, rgba(58, 36, 12, 0.88) 0%, rgba(20, 13, 14, 0.97) 100%); }
+    .rc-verdict.ok { border-color: rgba(52, 211, 153, 0.55); background: linear-gradient(135deg, rgba(12, 54, 41, 0.88) 0%, rgba(14, 19, 17, 0.97) 100%); }
+    .rc-verdict-title { font-size: 15px; font-weight: 800; letter-spacing: 0.05em; color: #FFF5F5; }
+    .rc-verdict-sub { font-size: 13px; color: #E2CECA; margin-top: 5px; line-height: 1.45; }
     .rc-panel {
         background: linear-gradient(180deg, rgba(26, 16, 22, 0.9) 0%, rgba(18, 10, 14, 0.94) 100%);
-        border: 1px solid rgba(251, 113, 133, 0.24);
-        border-radius: 16px;
-        padding: 16px 20px;
-        margin-bottom: 14px;
+        border: 1px solid rgba(251, 113, 133, 0.24); border-radius: 16px; padding: 16px 20px; margin-bottom: 14px;
     }
 
-    /* Auth Card */
     .rc-auth-card {
-        max-width: 480px;
-        margin: 24px auto 14px auto;
-        padding: 22px 24px;
-        border-radius: 18px;
+        max-width: 480px; margin: 24px auto 14px auto; padding: 22px 24px; border-radius: 18px;
         background: linear-gradient(135deg, rgba(28, 14, 21, 0.97) 0%, rgba(15, 8, 12, 0.99) 100%);
-        border: 1px solid rgba(251, 113, 133, 0.45);
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-        text-align: center;
+        border: 1px solid rgba(251, 113, 133, 0.45); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65); text-align: center;
     }
 
-    /* Futuristic Scan HUD Loader */
     .rc-scan-hud {
-        position: relative;
-        overflow: hidden;
-        margin-top: 12px;
-        margin-bottom: 14px;
-        padding: 15px 18px;
-        border-radius: 15px;
-        background: linear-gradient(135deg, rgba(34, 13, 22, 0.96) 0%, rgba(16, 9, 13, 0.98) 100%);
+        position: relative; overflow: hidden; margin-top: 12px; margin-bottom: 14px; padding: 15px 18px;
+        border-radius: 15px; background: linear-gradient(135deg, rgba(34, 13, 22, 0.96) 0%, rgba(16, 9, 13, 0.98) 100%);
         border: 1px solid rgba(251, 113, 133, 0.55);
     }
-    .rc-scan-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-    .rc-scan-title {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 13px;
-        font-weight: 800;
-        color: #FFF5F5;
-    }
-    .rc-scan-ring {
-        width: 16px;
-        height: 16px;
-        border-radius: 999px;
-        border: 2.5px solid rgba(253, 164, 175, 0.25);
-        border-top-color: #FB7185;
-        animation: haloSpin 0.85s linear infinite;
-    }
-    .rc-scan-model {
-        font-size: 10.5px;
-        font-weight: 700;
-        color: #FDA4AF;
-        padding: 3px 10px;
-        border-radius: 999px;
-        background: rgba(225, 29, 72, 0.22);
-        border: 1px solid rgba(251, 113, 133, 0.55);
-    }
-    .rc-scan-stages {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 7px;
-        margin-top: 10px;
-    }
-    .rc-scan-stage {
-        font-size: 10px;
-        font-weight: 700;
-        padding: 3px 9px;
-        border-radius: 8px;
-        color: #E2CECA;
-        background: rgba(255, 245, 245, 0.05);
-        border: 1px solid rgba(251, 113, 133, 0.22);
-    }
-    .rc-scan-stage.active {
-        color: #FFF5F5;
-        background: rgba(225, 29, 72, 0.28);
-        border-color: #FB7185;
-    }
-    .rc-scan-track {
-        position: relative;
-        overflow: hidden;
-        height: 5px;
-        margin-top: 12px;
-        border-radius: 999px;
-        background: rgba(255, 245, 245, 0.08);
-    }
-    .rc-scan-sweep {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        width: 45%;
-        border-radius: 999px;
-        background: linear-gradient(90deg, transparent, #E11D48, #FB7185, #FDA4AF, transparent);
-        animation: scanSweep 1.6s ease-in-out infinite;
-    }
+    .rc-scan-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .rc-scan-title { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 800; color: #FFF5F5; }
+    .rc-scan-ring { width: 16px; height: 16px; border-radius: 999px; border: 2.5px solid rgba(253, 164, 175, 0.25); border-top-color: #FB7185; animation: haloSpin 0.85s linear infinite; }
+    .rc-scan-model { font-size: 10.5px; font-weight: 700; color: #FDA4AF; padding: 3px 10px; border-radius: 999px; background: rgba(225, 29, 72, 0.22); border: 1px solid rgba(251, 113, 133, 0.55); }
+    .rc-scan-stages { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .rc-scan-stage { font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 8px; color: #E2CECA; background: rgba(255, 245, 245, 0.05); border: 1px solid rgba(251, 113, 133, 0.22); }
+    .rc-scan-stage.active { color: #FFF5F5; background: rgba(225, 29, 72, 0.28); border-color: #FB7185; }
+    .rc-scan-track { position: relative; overflow: hidden; height: 5px; margin-top: 12px; border-radius: 999px; background: rgba(255, 245, 245, 0.08); }
+    .rc-scan-sweep { position: absolute; top: 0; bottom: 0; width: 45%; border-radius: 999px; background: linear-gradient(90deg, transparent, #E11D48, #FB7185, #FDA4AF, transparent); animation: scanSweep 1.6s ease-in-out infinite; }
 
-    /* Ranked Pillar Action Rows */
-    .rc-pillar-list {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-    .rc-pillar-row {
-        background: linear-gradient(145deg, rgba(28, 15, 22, 0.96) 0%, rgba(15, 9, 13, 0.98) 100%);
-        border: 1px solid rgba(251, 113, 133, 0.24);
-        border-radius: 14px;
-        padding: 12px 15px;
-    }
-    .rc-pillar-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 7px;
-    }
-    .rc-pillar-name {
-        font-size: 13px;
-        font-weight: 700;
-        color: #FFF5F5;
-    }
-    .rc-pillar-stats {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 12px;
-        font-variant-numeric: tabular-nums;
-    }
+    .rc-pillar-list { display: flex; flex-direction: column; gap: 10px; }
+    .rc-pillar-row { background: linear-gradient(145deg, rgba(28, 15, 22, 0.96) 0%, rgba(15, 9, 13, 0.98) 100%); border: 1px solid rgba(251, 113, 133, 0.24); border-radius: 14px; padding: 12px 15px; }
+    .rc-pillar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 7px; }
+    .rc-pillar-name { font-size: 13px; font-weight: 700; color: #FFF5F5; }
+    .rc-pillar-stats { display: flex; align-items: center; gap: 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
     .rc-delta-neg { color: #FDA4AF; font-weight: 700; }
     .rc-delta-pos { color: #6EE7B7; font-weight: 700; }
-    .rc-track {
-        position: relative;
-        width: 100%;
-        height: 9px;
-        border-radius: 999px;
-        background: rgba(255, 245, 245, 0.08);
-        overflow: hidden;
-    }
-    .rc-fill-crit {
-        height: 100%;
-        border-radius: 999px;
-        background: linear-gradient(90deg, #9F1239 0%, #E11D48 55%, #FB7185 100%);
-    }
-    .rc-fill-warn {
-        height: 100%;
-        border-radius: 999px;
-        background: linear-gradient(90deg, #B45309 0%, #F59E0B 65%, #FCD34D 100%);
-    }
-    .rc-fill-ok {
-        height: 100%;
-        border-radius: 999px;
-        background: linear-gradient(90deg, #047857 0%, #10B981 65%, #6EE7B7 100%);
-    }
+    .rc-track { position: relative; width: 100%; height: 9px; border-radius: 999px; background: rgba(255, 245, 245, 0.08); overflow: hidden; }
+    .rc-fill-crit { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #9F1239 0%, #E11D48 55%, #FB7185 100%); }
+    .rc-fill-warn { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #B45309 0%, #F59E0B 65%, #FCD34D 100%); }
+    .rc-fill-ok { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #047857 0%, #10B981 65%, #6EE7B7 100%); }
 
-    /* Priority Action Queue Cards */
     .rc-finding-card {
         background: linear-gradient(135deg, rgba(28, 16, 22, 0.95) 0%, rgba(17, 10, 14, 0.98) 100%);
-        border: 1px solid rgba(251, 113, 133, 0.25);
-        border-left: 4px solid #FB7185;
-        border-radius: 14px;
-        padding: 15px 18px;
-        margin-bottom: 12px;
+        border: 1px solid rgba(251, 113, 133, 0.25); border-left: 4px solid #FB7185;
+        border-radius: 14px; padding: 15px 18px; margin-bottom: 12px;
     }
-    .rc-badge-crit, .rc-badge-med, .rc-badge-low {
-        display: inline-block;
-        padding: 3px 10px;
-        border-radius: 999px;
-        font-size: 10.5px;
-        font-weight: 700;
-    }
+    .rc-badge-crit, .rc-badge-med, .rc-badge-low { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
     .rc-badge-crit { background: rgba(225, 29, 72, 0.24); border: 1px solid #FB7185; color: #FDA4AF; }
     .rc-badge-med { background: rgba(245, 158, 11, 0.16); border: 1px solid #F59E0B; color: #FCD34D; }
     .rc-badge-low { background: rgba(16, 185, 129, 0.16); border: 1px solid #34D399; color: #6EE7B7; }
-    .rc-meta-pill {
-        display: inline-block;
-        margin-top: 6px;
-        margin-right: 6px;
-        padding: 2px 8px;
-        border-radius: 7px;
-        font-size: 11px;
-        color: #E2CECA;
-        background: rgba(255, 245, 245, 0.06);
-        border: 1px solid rgba(251, 113, 133, 0.22);
-    }
+    .rc-meta-pill { display: inline-block; margin-top: 6px; margin-right: 6px; padding: 2px 8px; border-radius: 7px; font-size: 11px; color: #E2CECA; background: rgba(255, 245, 245, 0.06); border: 1px solid rgba(251, 113, 133, 0.22); }
 
-    /* Streamlit Input & Button Upgrades */
-    [data-testid="stFileUploaderDropzone"] {
-        background: linear-gradient(180deg, #191016 0%, #120B0E 100%) !important;
-        border: 1.5px dashed rgba(251, 113, 133, 0.48) !important;
-        border-radius: 14px !important;
-    }
-    .stTextArea textarea {
-        background-color: #130B10 !important;
-        border: 1px solid rgba(251, 113, 133, 0.28) !important;
-        border-radius: 14px !important;
-        color: #FFF5F5 !important;
-        overscroll-behavior: contain !important;
-    }
-    .stButton > button {
-        border-radius: 12px !important;
-        border: 1px solid rgba(251, 113, 133, 0.3) !important;
-        background: rgba(28, 17, 23, 0.9) !important;
-        color: #FFF5F5 !important;
-        font-weight: 600 !important;
-    }
-    .stButton > button[kind="primary"] {
-        background: linear-gradient(135deg, #BE123C 0%, #E11D48 52%, #FB7185 100%) !important;
-        color: #FFF5F5 !important;
-        border: 1px solid rgba(255, 245, 245, 0.22) !important;
-        border-radius: 14px !important;
-        font-weight: 700 !important;
-        padding: 0.72rem 1.2rem !important;
-    }
-    div[data-testid="stMetric"] {
-        background: linear-gradient(180deg, #1B1117 0%, #130B10 100%);
-        border: 1px solid rgba(251, 113, 133, 0.28);
-        border-radius: 14px;
-        padding: 14px 16px;
-    }
-    [data-testid="stDataFrame"] {
-        overscroll-behavior: contain !important;
-    }
+    [data-testid="stFileUploaderDropzone"] { background: linear-gradient(180deg, #191016 0%, #120B0E 100%) !important; border: 1.5px dashed rgba(251, 113, 133, 0.48) !important; border-radius: 14px !important; }
+    .stTextArea textarea { background-color: #130B10 !important; border: 1px solid rgba(251, 113, 133, 0.28) !important; border-radius: 14px !important; color: #FFF5F5 !important; }
+    .stButton > button { border-radius: 12px !important; border: 1px solid rgba(251, 113, 133, 0.3) !important; background: rgba(28, 17, 23, 0.9) !important; color: #FFF5F5 !important; font-weight: 600 !important; }
+    .stButton > button[kind="primary"] { background: linear-gradient(135deg, #BE123C 0%, #E11D48 52%, #FB7185 100%) !important; color: #FFF5F5 !important; border: 1px solid rgba(255, 245, 245, 0.22) !important; border-radius: 14px !important; font-weight: 700 !important; padding: 0.72rem 1.2rem !important; }
+    div[data-testid="stMetric"] { background: linear-gradient(180deg, #1B1117 0%, #130B10 100%); border: 1px solid rgba(251, 113, 133, 0.28); border-radius: 14px; padding: 14px 16px; }
 
     @media (max-width: 768px) {
-        header[data-testid="stHeader"] {
-            height: 3.6rem !important;
-        }
-        .block-container {
-            padding-top: 4.65rem !important;
-        }
+        header[data-testid="stHeader"] { height: 3.6rem !important; }
+        .block-container { padding-top: 4.65rem !important; }
         .hero-card { flex-direction: column-reverse; align-items: flex-start; padding: 18px; gap: 14px; }
         .hero-orbit-wrap { flex: 0 0 104px; width: 104px; height: 104px; align-self: center; }
         .hero-photo { width: 88px; height: 88px; }
@@ -559,7 +447,6 @@ class ComplianceReport(BaseModel):
     findings: List[ComplianceGap]
 
 
-# --- Sample SOP Texts ---
 FAULTY_SOP = """SOP: Raw Material Warehouse Storage (SOP-WH-01)
 1. All raw materials shall be stored in the warehouse area.
 2. Temperature will be checked once a week manually by the storekeeper and noted in a rough notebook.
@@ -641,15 +528,31 @@ def get_authed_db():
     return client
 
 
+def render_language_selector(key_suffix: str = "top"):
+    lang_keys = list(LANGUAGES.keys())
+    idx = lang_keys.index(st.session_state.ui_lang) if st.session_state.ui_lang in lang_keys else 0
+    chosen = st.selectbox(
+        t("lang_label"),
+        lang_keys,
+        index=idx,
+        key=f"lang_select_{key_suffix}",
+    )
+    if chosen != st.session_state.ui_lang:
+        st.session_state.ui_lang = chosen
+        st.rerun()
+
+
 def render_auth_gate():
+    _, lang_col = st.columns([3, 1.3])
+    with lang_col:
+        render_language_selector("auth")
+
     st.markdown(
-        """
+        f"""
         <div class="rc-auth-card">
             <div class="hero-pill">REGICOMP // PRIVATE VAULT AUTH</div>
-            <h2 style="margin:6px 0 4px;color:#FFF5F5;">Sign In to RegiComp</h2>
-            <p style="margin:0;color:#D6C1BD;font-size:13px;">
-                Har user ka audit history aur CAPA data RLS ke saath privately store hota hai.
-            </p>
+            <h2 style="margin:6px 0 4px;color:#FFF5F5;">{t("auth_title")}</h2>
+            <p style="margin:0;color:#D6C1BD;font-size:13px;">{t("auth_sub")}</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -657,21 +560,18 @@ def render_auth_gate():
 
     client = get_supabase_client()
     if client is None:
-        st.error(
-            "Supabase Secrets missing hain. Streamlit Cloud Settings -> Secrets mein "
-            "`SUPABASE_URL` aur `SUPABASE_ANON_KEY` set karein."
-        )
+        st.error(t("missing_supabase"))
         st.stop()
 
     _, center, _ = st.columns([1, 1.8, 1])
     with center:
-        tab_login, tab_signup = st.tabs(["🔐 Login", "✨ Create Account"])
+        tab_login, tab_signup = st.tabs([t("login_tab"), t("signup_tab")])
 
         with tab_login:
             with st.form("rc_login_form"):
-                email = st.text_input("Email", placeholder="auditor@company.com")
-                password = st.text_input("Password", type="password", placeholder="••••••••")
-                if st.form_submit_button("Sign In", type="primary", use_container_width=True):
+                email = st.text_input(t("email_label"), placeholder="auditor@company.com")
+                password = st.text_input(t("password_label"), type="password", placeholder="••••••••")
+                if st.form_submit_button(t("sign_in_btn"), type="primary", width="stretch"):
                     try:
                         res = client.auth.sign_in_with_password(
                             {"email": email.strip(), "password": password}
@@ -680,13 +580,13 @@ def render_auth_gate():
                         st.session_state.last_report = None
                         st.rerun()
                     except Exception as exc:
-                        st.error(f"Login failed: {exc}")
+                        st.error(f"{t('login_failed')}: {exc}")
 
         with tab_signup:
             with st.form("rc_signup_form"):
-                su_email = st.text_input("Email", key="rc_su_email", placeholder="newuser@company.com")
-                su_pass = st.text_input("Password (min 6 chars)", type="password", key="rc_su_pass")
-                if st.form_submit_button("Create Private Account", use_container_width=True):
+                su_email = st.text_input(t("email_label"), key="rc_su_email", placeholder="newuser@company.com")
+                su_pass = st.text_input(t("password_new_label"), type="password", key="rc_su_pass")
+                if st.form_submit_button(t("create_acc_btn"), width="stretch"):
                     try:
                         res = client.auth.sign_up(
                             {"email": su_email.strip(), "password": su_pass}
@@ -695,9 +595,9 @@ def render_auth_gate():
                             st.session_state.auth_session = res.session
                             st.session_state.last_report = None
                             st.rerun()
-                        st.success("Account ban gaya! Email verify karke Login tab se sign in karein.")
+                        st.success(t("signup_success"))
                     except Exception as exc:
-                        st.error(f"Sign up failed: {exc}")
+                        st.error(f"{t('signup_failed')}: {exc}")
 
 
 def save_audit_record(
@@ -723,7 +623,7 @@ def save_audit_record(
                 "report": report_obj.model_dump(),
             },
         }).execute()
-        return True, "Saved to your private vault."
+        return True, t("saved_toast")
     except Exception as exc:
         return False, str(exc)
 
@@ -797,10 +697,10 @@ def render_scan_hud(model_name: str, sop_label: str) -> str:
     return (
         f'<div class="rc-scan-hud">'
         f'<div class="rc-scan-top">'
-        f'<div class="rc-scan-title"><span class="rc-scan-ring"></span><span>NEURAL GMP AUDIT IN PROGRESS</span></div>'
+        f'<div class="rc-scan-title"><span class="rc-scan-ring"></span><span>{t("scan_progress")}</span></div>'
         f'<span class="rc-scan-model">{model_name.upper()}</span>'
         f'</div>'
-        f'<div style="font-size:12px;color:#E2CECA;margin-top:6px;">Evaluating <strong>{sop_label}</strong> against Revised Schedule M (2023) &amp; ICH Q9...</div>'
+        f'<div style="font-size:12px;color:#E2CECA;margin-top:6px;">{t("scan_eval", sop=sop_label)}</div>'
         f'<div class="rc-scan-stages">'
         f'<span class="rc-scan-stage active">01 PARSING SOP</span>'
         f'<span class="rc-scan-stage active">02 ICH Q9 RPN</span>'
@@ -978,7 +878,8 @@ authed_db = get_authed_db()
 # --- Sidebar ---
 with st.sidebar:
     st.caption(f"👤 {getattr(current_user, 'email', 'Authenticated User')}")
-    if st.button("🚪 Logout", use_container_width=True):
+    render_language_selector("sidebar")
+    if st.button(t("logout_btn"), width="stretch"):
         try:
             sb = get_supabase_client()
             if sb:
@@ -989,12 +890,12 @@ with st.sidebar:
         st.session_state.last_report = None
         st.rerun()
     st.divider()
-    st.subheader("⚙️ Audit Control Panel")
-    api_key_override = st.text_input("🔑 Gemini API Key (Optional override)", type="password")
-    selected_model = st.selectbox("🤖 Gemini Model", MODEL_OPTIONS, index=0)
-    facility_name = st.text_input("🏭 Facility Name", value="Apex Pharma Formulations (Unit-II)")
-    sop_no = st.text_input("📄 Document / SOP No.", value="SOP-WH-01 (Warehouse Storage)")
-    scope = st.selectbox("📋 Schedule M Scope", SCOPE_OPTIONS, index=0)
+    st.subheader(t("control_panel"))
+    api_key_override = st.text_input(t("api_key_label"), type="password")
+    selected_model = st.selectbox(t("model_label"), MODEL_OPTIONS, index=0)
+    facility_name = st.text_input(t("facility_label"), value="Apex Pharma Formulations (Unit-II)")
+    sop_no = st.text_input(t("doc_label"), value="SOP-WH-01 (Warehouse Storage)")
+    scope = st.selectbox(t("scope_label"), SCOPE_OPTIONS, index=0)
 
 # --- Top HUD Bar ---
 st.markdown(
@@ -1016,7 +917,7 @@ st.markdown(
     f'<div class="hero-card"><div class="hero-corner-tl"></div><div class="hero-corner-br"></div>'
     f'<div class="hero-copy"><div class="hero-pill">AUTONOMOUS GMP INTELLIGENCE • ICH Q9 &amp; ALCOA+</div>'
     f'<h1 class="hero-title">RegiComp — Pharmaceutical Compliance Suite</h1>'
-    f'<p class="hero-sub">Actionable Schedule M gap triage, ranked pillar deficits, RPN SLA queues &amp; boardroom exports.</p></div>'
+    f'<p class="hero-sub">{t("hero_sub")}</p></div>'
     f'{hero_photo_html}</div>',
     unsafe_allow_html=True,
 )
@@ -1034,46 +935,46 @@ st.markdown(
 )
 
 # --- Presets ---
-st.markdown('<div class="rc-section-head">⚡ Quick Simulation Presets</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="rc-section-head">{t("presets_head")}</div>', unsafe_allow_html=True)
 d1, d2, d3 = st.columns(3)
 with d1:
-    if st.button("🔴 Faulty SOP (High Risk)", use_container_width=True):
+    if st.button(t("preset_faulty"), width="stretch"):
         st.session_state.sop_text = FAULTY_SOP
         st.session_state.last_report = None
         st.rerun()
 with d2:
-    if st.button("🟠 Partial SOP (Medium Risk)", use_container_width=True):
+    if st.button(t("preset_partial"), width="stretch"):
         st.session_state.sop_text = PARTIAL_SOP
         st.session_state.last_report = None
         st.rerun()
 with d3:
-    if st.button("🟢 Compliant SOP (Audit Ready)", use_container_width=True):
+    if st.button(t("preset_compliant"), width="stretch"):
         st.session_state.sop_text = COMPLIANT_SOP
         st.session_state.last_report = None
         st.rerun()
 
 # --- Ingestion ---
-st.markdown('<div class="rc-section-head">📡 SOP Ingestion Console</div>', unsafe_allow_html=True)
-uploaded_pdf = st.file_uploader("Upload SOP / BMR / Checklist (PDF)", type=["pdf"])
+st.markdown(f'<div class="rc-section-head">{t("ingestion_head")}</div>', unsafe_allow_html=True)
+uploaded_pdf = st.file_uploader(t("upload_label"), type=["pdf"])
 if uploaded_pdf is not None:
     try:
         extracted = extract_pdf_text(uploaded_pdf)
         if extracted:
             st.session_state.sop_text = extracted
-            st.success(f"Extracted {len(extracted)} characters from {uploaded_pdf.name}")
+            st.success(t("pdf_extracted", count=len(extracted), name=uploaded_pdf.name))
         else:
-            st.warning("PDF mein selectable text nahi mila (scanned PDF ho sakta hai). Kripya text paste karein.")
+            st.warning(t("pdf_no_text"))
     except Exception as exc:
-        st.error(f"PDF read error: {exc}")
+        st.error(f"{t('pdf_error')}: {exc}")
 
-sop_text_input = st.text_area("Active SOP / Document Payload", key="sop_text", height=175)
+sop_text_input = st.text_area(t("sop_area_label"), key="sop_text", height=175)
 
-if st.button("🚀 INITIATE AI COMPLIANCE SCAN", type="primary", use_container_width=True):
+if st.button(t("scan_btn"), type="primary", width="stretch"):
     resolved_key = get_api_key(api_key_override)
     if not resolved_key:
-        st.error("Gemini API Key missing hai. Sidebar mein key paste karein ya Streamlit Secrets mein GEMINI_API_KEY set karein.")
+        st.error(t("missing_gemini"))
     elif not sop_text_input.strip():
-        st.warning("Scan launch karne ke liye SOP / Document text enter karein ya PDF upload karein.")
+        st.warning(t("empty_sop"))
     else:
         status_slot = st.empty()
         status_slot.markdown(render_scan_hud(selected_model, sop_no), unsafe_allow_html=True)
@@ -1102,11 +1003,11 @@ if st.button("🚀 INITIATE AI COMPLIANCE SCAN", type="primary", use_container_w
                     max_rpn=peak_rpn,
                 )
                 if ok:
-                    st.toast("Audit saved to your private vault.")
+                    st.toast(t("saved_toast"))
                 else:
-                    st.warning(f"Scan complete, par vault save error: {msg}")
+                    st.warning(f"{t('save_error')}: {msg}")
         except Exception as exc:
-            st.error(f"Error aaya: {exc}")
+            st.error(f"{t('scan_error')}: {exc}")
         finally:
             status_slot.empty()
 
@@ -1152,7 +1053,7 @@ if report is not None:
     with tab_triage:
         st.markdown('<div class="rc-panel"><strong>Executive Summary</strong><p style="margin:6px 0 0;color:#E2CECA;">' + report.executive_summary + "</p></div>", unsafe_allow_html=True)
         if rpn_rows:
-            st.plotly_chart(build_rpn_bar_chart(rpn_rows), use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
+            st.plotly_chart(build_rpn_bar_chart(rpn_rows), width="stretch", config={"displayModeBar": False, "scrollZoom": False})
         st.markdown('<div class="rc-section-head">📉 Lowest Pillars First (vs 80% GMP Target)</div>', unsafe_allow_html=True)
         render_ranked_pillars({
             "QMS & ICH Q9": report.pillar_scores.quality_management_qrm,
@@ -1167,14 +1068,14 @@ if report is not None:
         if not df_gaps.empty:
             tier_filter = st.multiselect("Filter by Tier", ["Critical", "Moderate", "Low"], default=["Critical", "Moderate", "Low"])
             filtered_df = df_gaps[df_gaps["Tier"].isin(tier_filter)] if tier_filter else df_gaps
-            st.dataframe(filtered_df, use_container_width=True, hide_index=True)
+            st.dataframe(filtered_df, width="stretch", hide_index=True)
             st.download_button(
                 "📊 Export CAPA Register (CSV)",
                 filtered_df.to_csv(index=False).encode("utf-8"),
-                "RegiComp_CAPA_Register.csv", "text/csv", use_container_width=True,
+                "RegiComp_CAPA_Register.csv", "text/csv", width="stretch",
             )
         else:
-            st.success("No GMP gaps identified.")
+            st.success(t("no_gaps"))
 
     with tab_queue:
         if rpn_rows:
@@ -1192,19 +1093,19 @@ if report is not None:
                     unsafe_allow_html=True,
                 )
         else:
-            st.success("No GMP gaps identified.")
+            st.success(t("no_gaps"))
 
     pdf_bytes = build_pdf_report(report, facility_name, sop_no, scope)
     st.download_button(
-        "📄 Download Boardroom Audit Report (PDF)",
-        pdf_bytes, "RegiComp_Audit_Report.pdf", "application/pdf", use_container_width=True,
+        t("download_pdf"),
+        pdf_bytes, "RegiComp_Audit_Report.pdf", "application/pdf", width="stretch",
     )
 
 # --- Private Saved Audits Vault (Per-User RLS) ---
-st.markdown('<div class="rc-section-head">🗄️ My Private Saved Audits</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="rc-section-head">{t("vault_head")}</div>', unsafe_allow_html=True)
 saved_records = load_my_audit_records(authed_db) if authed_db is not None else []
 if not saved_records:
-    st.caption("Abhi tak koi private audit save nahi hua. Upar scan run karte hi automatically save ho jayega.")
+    st.caption(t("vault_empty"))
 else:
     vault_rows = [
         {
@@ -1217,7 +1118,7 @@ else:
         }
         for r in saved_records
     ]
-    st.dataframe(pd.DataFrame(vault_rows), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(vault_rows), width="stretch", hide_index=True)
 
     options = {
         f"{r.get('document_id', 'DOC')} • {str(r.get('created_at', ''))[:16]}": r
@@ -1225,17 +1126,17 @@ else:
         if r.get("id")
     }
     if options:
-        picked_label = st.selectbox("Open or Delete a Saved Audit", list(options.keys()))
+        picked_label = st.selectbox(t("vault_select"), list(options.keys()))
         picked_rec = options[picked_label]
         c_open, c_del = st.columns(2)
         with c_open:
-            if st.button("📂 Load Into Report View", use_container_width=True):
+            if st.button(t("vault_load"), width="stretch"):
                 payload = (picked_rec.get("summary_json") or {}).get("report")
                 if payload:
                     st.session_state.last_report = ComplianceReport.model_validate(payload)
                     st.rerun()
         with c_del:
-            if st.button("🗑️ Delete Record", use_container_width=True):
+            if st.button(t("vault_delete"), width="stretch"):
                 ok, msg = delete_audit_record(authed_db, picked_rec["id"])
                 if ok:
                     st.rerun()

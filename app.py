@@ -49,8 +49,6 @@ st.markdown(
         padding-bottom: 3rem;
         max-width: 1180px;
     }
-
-    /* Hide default Streamlit chrome subtly */
     header[data-testid="stHeader"] {
         background: transparent;
     }
@@ -92,7 +90,7 @@ st.markdown(
         font-weight: 700;
     }
 
-    /* Futuristic Hero Card with Corner Brackets */
+    /* Futuristic Hero Card */
     .hero-card {
         position: relative;
         overflow: hidden;
@@ -232,7 +230,7 @@ st.markdown(
         text-overflow: ellipsis;
     }
 
-    /* Glass Section Panel */
+    /* Section & Panels */
     .rc-section-head {
         display: flex;
         align-items: center;
@@ -242,7 +240,7 @@ st.markdown(
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: #FDA4AF;
-        margin: 10px 0 8px;
+        margin: 12px 0 8px;
     }
     .rc-panel {
         background: linear-gradient(180deg, rgba(26, 16, 22, 0.9) 0%, rgba(18, 10, 14, 0.94) 100%);
@@ -250,6 +248,95 @@ st.markdown(
         border-radius: 16px;
         padding: 16px 20px;
         margin-bottom: 14px;
+    }
+
+    /* Custom Neon Pillar Telemetry Grid */
+    .rc-pillar-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 8px;
+    }
+    .rc-pillar-card {
+        background: linear-gradient(145deg, rgba(28, 15, 22, 0.96) 0%, rgba(15, 9, 13, 0.98) 100%);
+        border: 1px solid rgba(251, 113, 133, 0.25);
+        border-radius: 14px;
+        padding: 13px 15px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+    }
+    .rc-pillar-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+    .rc-pillar-name {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #FFF5F5;
+        letter-spacing: 0.02em;
+    }
+    .rc-pillar-meta {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-shrink: 0;
+    }
+    .rc-pillar-score {
+        font-size: 12.5px;
+        font-weight: 800;
+        color: #FDA4AF;
+        font-variant-numeric: tabular-nums;
+    }
+    .rc-tag-crit, .rc-tag-warn, .rc-tag-ok {
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        padding: 2px 7px;
+        border-radius: 999px;
+    }
+    .rc-tag-crit {
+        color: #FDA4AF;
+        background: rgba(225, 29, 72, 0.24);
+        border: 1px solid rgba(251, 113, 133, 0.65);
+    }
+    .rc-tag-warn {
+        color: #FCD34D;
+        background: rgba(245, 158, 11, 0.16);
+        border: 1px solid rgba(245, 158, 11, 0.55);
+    }
+    .rc-tag-ok {
+        color: #6EE7B7;
+        background: rgba(16, 185, 129, 0.16);
+        border: 1px solid rgba(52, 211, 153, 0.55);
+    }
+    .rc-track {
+        position: relative;
+        width: 100%;
+        height: 9px;
+        border-radius: 999px;
+        background: rgba(255, 245, 245, 0.07);
+        border: 1px solid rgba(251, 113, 133, 0.16);
+        overflow: hidden;
+    }
+    .rc-fill-crit {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #9F1239 0%, #E11D48 55%, #FB7185 100%);
+        box-shadow: 0 0 12px rgba(251, 113, 133, 0.55);
+    }
+    .rc-fill-warn {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #B45309 0%, #F59E0B 65%, #FCD34D 100%);
+        box-shadow: 0 0 10px rgba(245, 158, 11, 0.42);
+    }
+    .rc-fill-ok {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #047857 0%, #10B981 65%, #6EE7B7 100%);
+        box-shadow: 0 0 10px rgba(16, 185, 129, 0.42);
     }
 
     /* Finding Cards */
@@ -359,8 +446,8 @@ st.markdown(
             width: 108px;
             height: 108px;
         }
-        .rc-strip {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+        .rc-strip, .rc-pillar-grid {
+            grid-template-columns: 1fr;
         }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -500,6 +587,35 @@ def estimate_sop_signals(text: str) -> dict:
     else:
         signal = "REVIEW REQUIRED"
     return {"words": words, "signal": signal}
+
+
+def render_pillar_meters(pillar_map: dict) -> None:
+    cards = []
+    for label, raw_score in pillar_map.items():
+        score = max(0, min(100, int(raw_score)))
+        if score < 50:
+            tag_cls, tag_txt, fill_cls = "rc-tag-crit", "CRITICAL", "rc-fill-crit"
+        elif score < 80:
+            tag_cls, tag_txt, fill_cls = "rc-tag-warn", "MODERATE", "rc-fill-warn"
+        else:
+            tag_cls, tag_txt, fill_cls = "rc-tag-ok", "READY", "rc-fill-ok"
+        cards.append(
+            f"""
+            <div class="rc-pillar-card">
+                <div class="rc-pillar-top">
+                    <span class="rc-pillar-name">{label}</span>
+                    <span class="rc-pillar-meta">
+                        <span class="{tag_cls}">{tag_txt}</span>
+                        <span class="rc-pillar-score">{score}/100</span>
+                    </span>
+                </div>
+                <div class="rc-track">
+                    <div class="{fill_cls}" style="width: {score}%;"></div>
+                </div>
+            </div>
+            """
+        )
+    st.markdown(f'<div class="rc-pillar-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
 
 
 def run_compliance_scan(
@@ -885,6 +1001,7 @@ if report is not None:
         with r_col:
             st.plotly_chart(build_radar_chart(report.pillar_scores), use_container_width=True)
 
+        st.markdown('<div class="rc-section-head">🧬 6-Pillar Telemetry Bars</div>', unsafe_allow_html=True)
         pillar_map = {
             "QMS & ICH Q9": report.pillar_scores.quality_management_qrm,
             "Premises & Contamination": report.pillar_scores.premises_contamination_control,
@@ -893,11 +1010,7 @@ if report is not None:
             "Documentation (ALCOA+)": report.pillar_scores.documentation_data_integrity,
             "Personnel & IPM": report.pillar_scores.personnel_hygiene_pest_control,
         }
-        p_cols = st.columns(2)
-        for idx, (label, score) in enumerate(pillar_map.items()):
-            with p_cols[idx % 2]:
-                st.caption(f"{label} — **{score}/100**")
-                st.progress(max(0, min(100, int(score))))
+        render_pillar_meters(pillar_map)
 
     with tab_matrix:
         if not df_gaps.empty:

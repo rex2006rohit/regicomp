@@ -58,26 +58,36 @@ st.markdown(
         margin-bottom: 10px;
     }
     .hero-photo {
-        flex: 0 0 112px;
-        width: 112px;
-        height: 112px;
-        border-radius: 14px;
+        flex: 0 0 72px;
+        width: 72px;
+        height: 72px;
+        border-radius: 999px;
         overflow: hidden;
-        border: 1px solid #FB7185;
+        border: 1.5px solid #FB7185;
         background: #120B0E;
-        box-shadow: 0 0 18px rgba(251, 113, 133, 0.22);
+        box-shadow: 0 0 14px rgba(251, 113, 133, 0.25);
+        padding: 4px;
     }
     .hero-photo img {
         width: 100%;
         height: 100%;
-        object-fit: cover;
+        object-fit: contain;
+        border-radius: 999px;
         display: block;
     }
     @media (max-width: 640px) {
+        .hero-card {
+            padding: 16px;
+            gap: 12px;
+        }
+        .hero-copy {
+            flex: 1 1 180px;
+        }
         .hero-photo {
-            width: 100%;
-            flex: 1 1 100%;
-            height: 140px;
+            flex: 0 0 60px;
+            width: 60px;
+            height: 60px;
+            padding: 3px;
         }
     }
     .metric-card {

@@ -74,7 +74,8 @@ LANGUAGES = {
         "summary_head": "📌 Final Summary Report",
         "inspector_head": "🕵️ AI CDSCO Inspector (Live Q&A)",
         "inspector_sub": "Ask questions on Revised Schedule M (2023), ICH Q9, ALCOA+, or your active audit report.",
-        "inspector_placeholder": "Ask the CDSCO Inspector (e.g., How should rejected materials be segregated?)",
+        "inspector_mode_label": "Inspector Reply Language",
+        "inspector_placeholder": "Ask in English, Hindi, or Hinglish (e.g., Quarantine cage rules kya hain?)",
         "history_head": "🕒 Past Audits History",
         "history_empty": "No past audits found yet. Complete a scan above to build your history.",
         "history_search": "Filter by Facility or Document ID",
@@ -130,7 +131,8 @@ LANGUAGES = {
         "summary_head": "📌 अंतिम सारांश रिपोर्ट",
         "inspector_head": "🕵️ AI CDSCO इंस्पेक्टर (लाइव प्रश्नोत्तरी)",
         "inspector_sub": "संशोधित शेड्यूल M (2023), ICH Q9, ALCOA+ या अपनी वर्तमान ऑडिट रिपोर्ट के बारे में पूछें।",
-        "inspector_placeholder": "CDSCO इंस्पेक्टर से पूछें (जैसे: अस्वीकृत सामग्री को कैसे अलग रखें?)",
+        "inspector_mode_label": "इंस्पेक्टर की उत्तर भाषा",
+        "inspector_placeholder": "English, Hindi या Hinglish में पूछें (जैसे: Quarantine cage rules kya hain?)",
         "history_head": "🕒 पिछले ऑडिट का इतिहास",
         "history_empty": "अभी तक कोई पिछला ऑडिट नहीं मिला है।",
         "history_search": "सुविधा या दस्तावेज़ ID से खोजें",
@@ -186,7 +188,8 @@ LANGUAGES = {
         "summary_head": "📌 अंतिम सारांश अहवाल",
         "inspector_head": "🕵️ AI CDSCO निरीक्षक (थेट प्रश्नोत्तरी)",
         "inspector_sub": "सुधारित शेड्यूल M (2023), ICH Q9, ALCOA+ किंवा तुमच्या ऑडिट अहवालाबाबत विचारा.",
-        "inspector_placeholder": "CDSCO निरीक्षकाला विचारा (उदा: नाकारलेली सामग्री वेगळी कशी ठेवावी?)",
+        "inspector_mode_label": "निरीक्षकाची उत्तर भाषा",
+        "inspector_placeholder": "English, Hindi किंवा Hinglish मध्ये विचारा (उदा: Quarantine cage rules kya hain?)",
         "history_head": "🕒 मागील ऑडिट इतिहास",
         "history_empty": "अद्याप कोणतेही मागील ऑडिट आढळलेले नाही.",
         "history_search": "सुविधा किंवा दस्तऐवज ID शोधा",
@@ -698,6 +701,7 @@ def ask_cdsco_inspector(
     model_name: str,
     question: str,
     ui_lang: str,
+    reply_mode: str,
     facility_name: str,
     sop_no: str,
     report_obj: ComplianceReport | None = None,
@@ -715,9 +719,25 @@ def ask_cdsco_inspector(
             f"Key Gaps:\n" + ("\n".join(gap_lines) if gap_lines else "None")
         )
 
+    if reply_mode.startswith("Auto"):
+        lang_rule = (
+            "Detect the user's language and script from their latest query and reply in the EXACT same style:\n"
+            "- Romanized Hindi/Urdu words mixed with English (e.g. 'kya hai', 'kaise karein', 'rules batao') -> reply in Hinglish (Latin script).\n"
+            "- Devanagari Hindi -> reply in Hindi (Devanagari).\n"
+            "- English -> reply in English.\n"
+            f"If the query is ambiguous or short, default to {ui_lang}."
+        )
+    elif reply_mode == "Hinglish":
+        lang_rule = (
+            "Reply strictly in natural Hinglish (Roman/Latin script, conversational Indian pharma tone, "
+            "keeping technical terms like SOP, CAPA, RPN, ALCOA+, Quarantine in English)."
+        )
+    else:
+        lang_rule = f"Reply strictly in {reply_mode}."
+
     prompt = f"""You are a senior CDSCO Drug Inspector and Revised Schedule M (2023) / ICH Q9 / ALCOA+ GMP expert in India.
-Reply strictly in {ui_lang}. Be clear, practical, structured, and direct.
-Do not invent exact clause numbers if uncertain; cite general Schedule M sections when unsure.
+{lang_rule}
+Be clear, practical, structured, and direct. Do not invent exact clause numbers if uncertain.
 
 Facility: {facility_name}
 Document / SOP No.: {sop_no}
@@ -1318,14 +1338,25 @@ if report is not None:
     with tab_inspector:
         st.markdown(f'<div class="rc-section-head">{t("inspector_head")}</div>', unsafe_allow_html=True)
         st.caption(t("inspector_sub"))
+        reply_mode = st.selectbox(
+            t("inspector_mode_label"),
+            [
+                "Auto (Match User: EN / HI / Hinglish)",
+                "Hinglish",
+                "हिन्दी (Hindi)",
+                "English",
+            ],
+            index=0,
+            key="inspector_reply_mode",
+        )
         q1, q2, q3 = st.columns(3)
         quick_q = None
         with q1:
             if st.button("🔒 Quarantine Cage Rules", width="stretch"):
-                quick_q = "What are the Revised Schedule M requirements for segregating rejected raw materials in a warehouse?"
+                quick_q = "Quarantine cage aur rejected raw material segregation ke Schedule M rules Hinglish mein samjhao."
         with q2:
             if st.button("📝 ALCOA+ Data Integrity", width="stretch"):
-                quick_q = "Why is noting warehouse temperature in a rough notebook a Schedule M / ALCOA+ violation?"
+                quick_q = "Rough notebook mein temperature likhna ALCOA+ violation kyu hai?"
         with q3:
             if st.button("🧹 Clear Chat", width="stretch"):
                 st.session_state.inspector_chat = []
@@ -1352,6 +1383,7 @@ if report is not None:
                                 model_name=selected_model,
                                 question=user_query,
                                 ui_lang=st.session_state.ui_lang,
+                                reply_mode=reply_mode,
                                 facility_name=facility_name,
                                 sop_no=sop_no,
                                 report_obj=report,

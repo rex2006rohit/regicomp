@@ -346,6 +346,24 @@ def build_radar_chart(scores: PillarScores) -> go.Figure:
     return fig
 
 
+def _pdf_safe_text(text: str) -> str:
+    replacements = {
+        "—": "-",
+        "–": "-",
+        "•": "*",
+        "≥": ">=",
+        "≤": "<=",
+        "“": '"',
+        "”": '"',
+        "’": "'",
+        "‘": "'",
+    }
+    cleaned = text or ""
+    for src, dst in replacements.items():
+        cleaned = cleaned.replace(src, dst)
+    return cleaned.encode("latin-1", errors="replace").decode("latin-1")
+
+
 def build_pdf_report(
     report: ComplianceReport,
     facility_name: str,
@@ -355,36 +373,40 @@ def build_pdf_report(
     pdf = FPDF()
     pdf.set_auto_page_break(auto=True, margin=15)
     pdf.add_page()
+    usable_w = pdf.epw
 
-    pdf.set_font("Helvetica", "B", 16)
-    pdf.cell(0, 10, "RegiComp - Revised Schedule M & ICH Q9 Audit Report", ln=True)
-    pdf.set_font("Helvetica", "", 10)
-    pdf.cell(0, 6, f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')}", ln=True)
-    pdf.cell(0, 6, f"Facility: {facility_name}", ln=True)
-    pdf.cell(0, 6, f"Document / SOP No.: {sop_no}", ln=True)
-    pdf.cell(0, 6, f"Scope: {scope}", ln=True)
-    pdf.ln(4)
+    def write_block(text: str, line_h: float = 5.5, bold: bool = False, size: int = 10):
+        pdf.set_x(pdf.l_margin)
+        pdf.set_font("Helvetica", "B" if bold else "", size)
+        pdf.multi_cell(usable_w, line_h, _pdf_safe_text(text), new_x="LMARGIN", new_y="NEXT")
 
-    pdf.set_font("Helvetica", "B", 12)
-    pdf.cell(
-        0,
-        8,
+    write_block("RegiComp - Revised Schedule M & ICH Q9 Audit Report", line_h=9, bold=True, size=15)
+    write_block(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')}", line_h=6, size=10)
+    write_block(f"Facility: {facility_name}", line_h=6, size=10)
+    write_block(f"Document / SOP No.: {sop_no}", line_h=6, size=10)
+    write_block(f"Scope: {scope}", line_h=6, size=10)
+    pdf.ln(3)
+
+    write_block(
         f"Overall Compliance Score: {report.overall_compliance_score}/100 ({report.risk_classification})",
-        ln=True,
+        line_h=7,
+        bold=True,
+        size=12,
     )
-    pdf.set_font("Helvetica", "", 10)
-    pdf.multi_cell(0, 6, report.executive_summary)
-    pdf.ln(4)
+    write_block(report.executive_summary, line_h=6, size=10)
+    pdf.ln(3)
 
-    pdf.set_font("Helvetica", "B", 12)
-    pdf.cell(0, 8, "GMP Gap Findings & ICH Q9 RPN Assessment", ln=True)
+    write_block("GMP Gap Findings & ICH Q9 RPN Assessment", line_h=7, bold=True, size=12)
     for idx, gap in enumerate(report.findings, start=1):
         rpn = gap.severity * gap.occurrence * gap.detection
-        pdf.set_font("Helvetica", "B", 10)
-        pdf.multi_cell(0, 6, f"{idx}. [{gap.clause_ref}] RPN={rpn} (S:{gap.severity} x O:{gap.occurrence} x D:{gap.detection})")
-        pdf.set_font("Helvetica", "", 10)
-        pdf.multi_cell(0, 5, f"Gap: {gap.observation}")
-        pdf.multi_cell(0, 5, f"CAPA: {gap.capa_recommendation}")
+        write_block(
+            f"{idx}. [{gap.clause_ref}] RPN={rpn} (S:{gap.severity} x O:{gap.occurrence} x D:{gap.detection})",
+            line_h=6,
+            bold=True,
+            size=10,
+        )
+        write_block(f"Gap: {gap.observation}", line_h=5.5, size=10)
+        write_block(f"CAPA: {gap.capa_recommendation}", line_h=5.5, size=10)
         pdf.ln(2)
 
     return bytes(pdf.output())

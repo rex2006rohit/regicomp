@@ -259,10 +259,44 @@ st.markdown(
     .hero-orbit-ring { position: absolute; inset: 0; border-radius: 999px; border: 2px dashed rgba(251, 113, 133, 0.65); animation: haloSpin 18s linear infinite; }
     .hero-photo { width: 114px; height: 114px; border-radius: 999px; overflow: hidden; border: 2px solid #FB7185; background: #120B0E; }
     .hero-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 999px; display: block; }
-    .rc-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
-    .rc-chip { background: linear-gradient(180deg, rgba(26, 16, 22, 0.92) 0%, rgba(16, 10, 13, 0.95) 100%); border: 1px solid rgba(251, 113, 133, 0.22); border-left: 3px solid #FB7185; border-radius: 12px; padding: 11px 14px; }
-    .rc-chip-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #CBB5B0; }
-    .rc-chip-val { font-size: 14px; font-weight: 700; color: #FFF5F5; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Responsive 2x2 on mobile/narrow, 4-col on wide desktop */
+    .rc-strip {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+    .rc-chip {
+        background: linear-gradient(180deg, rgba(26, 16, 22, 0.94) 0%, rgba(16, 10, 13, 0.97) 100%);
+        border: 1px solid rgba(251, 113, 133, 0.24);
+        border-left: 3px solid #FB7185;
+        border-radius: 12px;
+        padding: 12px 14px;
+        min-width: 0;
+    }
+    .rc-chip-label {
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #CBB5B0;
+        line-height: 1.25;
+    }
+    .rc-chip-val {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #FFF5F5;
+        margin-top: 5px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.35;
+    }
+    @media (min-width: 960px) {
+        .rc-strip {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
     .rc-section-head { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #FDA4AF; margin: 14px 0 8px; }
     .rc-verdict { border-radius: 16px; padding: 16px 20px; margin-bottom: 14px; border: 1px solid rgba(251, 113, 133, 0.45); background: linear-gradient(135deg, rgba(64, 14, 28, 0.92) 0%, rgba(20, 11, 16, 0.97) 100%); }
     .rc-verdict.warn { border-color: rgba(245, 158, 11, 0.55); background: linear-gradient(135deg, rgba(58, 36, 12, 0.88) 0%, rgba(20, 13, 14, 0.97) 100%); }
@@ -838,6 +872,8 @@ with st.sidebar:
         st.session_state.auth_session = None
         st.session_state.last_report = None
         st.rerun()
+    if st.button("🔄 Reload App", width="stretch"):
+        st.rerun()
     st.divider()
     st.subheader(t("control_panel"))
     api_key_override = st.text_input(t("api_key_label"), type="password")
@@ -875,9 +911,9 @@ signals = estimate_sop_signals(st.session_state.sop_text)
 st.markdown(
     f'<div class="rc-strip">'
     f'<div class="rc-chip"><div class="rc-chip-label">Facility</div><div class="rc-chip-val">{facility_name}</div></div>'
-    f'<div class="rc-chip"><div class="rc-chip-label">Document ID</div><div class="rc-chip-val">{sop_no}</div></div>'
-    f'<div class="rc-chip"><div class="rc-chip-label">Draft Length</div><div class="rc-chip-val">{signals["words"]} words</div></div>'
-    f'<div class="rc-chip"><div class="rc-chip-label">Pre-Scan Signal</div><div class="rc-chip-val">{signals["signal"]}</div></div>'
+    f'<div class="rc-chip"><div class="rc-chip-label">SOP / Doc</div><div class="rc-chip-val">{sop_no}</div></div>'
+    f'<div class="rc-chip"><div class="rc-chip-label">Draft Size</div><div class="rc-chip-val">{signals["words"]} words</div></div>'
+    f'<div class="rc-chip"><div class="rc-chip-label">Risk Cue</div><div class="rc-chip-val">{signals["signal"]}</div></div>'
     f'</div>',
     unsafe_allow_html=True,
 )

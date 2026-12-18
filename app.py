@@ -6,6 +6,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import List
 
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -23,7 +27,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# --- Language Centre Dictionary ---
 LANGUAGES = {
     "English": {
         "lang_label": "🌐 Language Centre",
@@ -39,7 +42,7 @@ LANGUAGES = {
         "signup_success": "Account created successfully. Please verify your email and sign in from the Login tab.",
         "login_failed": "Login failed",
         "signup_failed": "Sign up failed",
-        "missing_supabase": "Supabase secrets are missing. Please set SUPABASE_URL and SUPABASE_ANON_KEY in Streamlit Cloud Settings -> Secrets.",
+        "missing_supabase": "Supabase secrets are missing. Set SUPABASE_URL and SUPABASE_ANON_KEY in Streamlit Cloud Secrets.",
         "logout_btn": "🚪 Logout",
         "control_panel": "⚙️ Audit Control Panel",
         "api_key_label": "🔑 Gemini API Key (Optional override)",
@@ -55,29 +58,31 @@ LANGUAGES = {
         "ingestion_head": "📡 SOP Ingestion Console",
         "upload_label": "Upload SOP / BMR / Checklist (PDF)",
         "pdf_extracted": "Extracted {count} characters from {name}",
-        "pdf_no_text": "No selectable text found in the PDF (it may be a scanned document). Please paste the text manually.",
+        "pdf_no_text": "No selectable text found in the PDF. Please paste the text manually.",
         "pdf_error": "PDF read error",
         "sop_area_label": "Active SOP / Document Payload",
         "scan_btn": "🚀 INITIATE AI COMPLIANCE SCAN",
-        "missing_gemini": "Gemini API key is missing. Enter it in the sidebar or set GEMINI_API_KEY in Streamlit Secrets.",
-        "empty_sop": "Please enter SOP / document text or upload a PDF to initiate the scan.",
+        "missing_gemini": "Gemini API key is missing. Set GEMINI_API_KEY in Streamlit Secrets or sidebar.",
+        "empty_sop": "Enter SOP text or upload a PDF to initiate the scan.",
         "saved_toast": "Audit saved to your private vault.",
         "save_error": "Scan completed, but failed to save to vault",
         "scan_error": "Scan error",
         "no_gaps": "No GMP gaps identified.",
         "download_pdf": "📄 Download Boardroom Audit Report (PDF)",
-        "vault_head": "🗄️ My Private Saved Audits",
-        "vault_empty": "No private audits saved yet. Run a scan above to save it automatically.",
-        "vault_select": "Open or Delete a Saved Audit",
-        "vault_load": "📂 Load Into Report View",
-        "vault_delete": "🗑️ Delete Record",
+        "history_head": "🕒 Past Audits History",
+        "history_empty": "No past audits found yet. Complete a scan above to build your history.",
+        "history_search": "Filter by Facility or Document ID",
+        "history_risk": "Filter by Risk Level",
+        "history_select": "Select an Audit Record",
+        "history_load": "📂 Load Into Report View",
+        "history_delete": "🗑️ Delete Record",
         "scan_progress": "NEURAL GMP AUDIT IN PROGRESS",
         "scan_eval": "Evaluating <strong>{sop}</strong> against Revised Schedule M (2023) &amp; ICH Q9...",
     },
     "हिन्दी (Hindi)": {
         "lang_label": "🌐 भाषा केंद्र",
         "auth_title": "RegiComp में साइन इन करें",
-        "auth_sub": "प्रत्येक उपयोगकर्ता का ऑडिट इतिहास और CAPA रिकॉर्ड Row Level Security के साथ सुरक्षित रहते हैं।",
+        "auth_sub": "प्रत्येक उपयोगकर्ता का ऑडिट इतिहास और CAPA डेटा Row Level Security के साथ सुरक्षित रहता है।",
         "login_tab": "🔐 लॉगिन",
         "signup_tab": "✨ नया खाता बनाएं",
         "email_label": "ईमेल",
@@ -85,10 +90,10 @@ LANGUAGES = {
         "password_new_label": "पासवर्ड (न्यूनतम 6 अक्षर)",
         "sign_in_btn": "साइन इन करें",
         "create_acc_btn": "निजी खाता बनाएं",
-        "signup_success": "खाता बन गया है। कृपया ईमेल सत्यापित करें और लॉगिन टैब से साइन इन करें।",
+        "signup_success": "खाता बन गया है। ईमेल सत्यापित करके लॉगिन करें।",
         "login_failed": "लॉगिन विफल",
         "signup_failed": "साइन अप विफल",
-        "missing_supabase": "Supabase सीक्रेट्स उपलब्ध नहीं हैं। Streamlit Cloud Settings -> Secrets में SUPABASE_URL और SUPABASE_ANON_KEY सेट करें।",
+        "missing_supabase": "Supabase सीक्रेट्स उपलब्ध नहीं हैं।",
         "logout_btn": "🚪 लॉगआउट",
         "control_panel": "⚙️ ऑडिट कंट्रोल पैनल",
         "api_key_label": "🔑 Gemini API कुंजी (वैकल्पिक)",
@@ -104,22 +109,24 @@ LANGUAGES = {
         "ingestion_head": "📡 SOP इनजेशन कंसोल",
         "upload_label": "SOP / BMR / चेकलिस्ट अपलोड करें (PDF)",
         "pdf_extracted": "{name} से {count} अक्षर निकाले गए",
-        "pdf_no_text": "PDF में चयन योग्य टेक्स्ट नहीं मिला। कृपया टेक्स्ट मैनुअल रूप से पेस्ट करें।",
+        "pdf_no_text": "PDF में चयन योग्य टेक्स्ट नहीं मिला।",
         "pdf_error": "PDF पढ़ने में त्रुटि",
         "sop_area_label": "सक्रिय SOP / दस्तावेज़ टेक्स्ट",
         "scan_btn": "🚀 AI अनुपालन स्कैन शुरू करें",
-        "missing_gemini": "Gemini API कुंजी उपलब्ध नहीं है। साइडबार में डालें या Streamlit Secrets में GEMINI_API_KEY सेट करें।",
+        "missing_gemini": "Gemini API कुंजी उपलब्ध नहीं है।",
         "empty_sop": "स्कैन शुरू करने के लिए SOP टेक्स्ट दर्ज करें या PDF अपलोड करें।",
         "saved_toast": "ऑडिट आपके निजी वॉल्ट में सहेजा गया।",
         "save_error": "स्कैन पूरा हुआ, लेकिन वॉल्ट में सहेजने में त्रुटि हुई",
         "scan_error": "स्कैन त्रुटि",
         "no_gaps": "कोई GMP कमी नहीं मिली।",
         "download_pdf": "📄 बोर्डरूम ऑडिट रिपोर्ट डाउनलोड करें (PDF)",
-        "vault_head": "🗄️ मेरे निजी सहेजे गए ऑडिट",
-        "vault_empty": "अभी तक कोई निजी ऑडिट सहेजा नहीं गया है।",
-        "vault_select": "सहेजा गया ऑडिट चुनें",
-        "vault_load": "📂 रिपोर्ट व्यू में लोड करें",
-        "vault_delete": "🗑️ रिकॉर्ड हटाएं",
+        "history_head": "🕒 पिछले ऑडिट का इतिहास",
+        "history_empty": "अभी तक कोई पिछला ऑडिट नहीं मिला है।",
+        "history_search": "सुविधा या दस्तावेज़ ID से खोजें",
+        "history_risk": "जोखिम स्तर से फ़िल्टर करें",
+        "history_select": "ऑडिट रिकॉर्ड चुनें",
+        "history_load": "📂 रिपोर्ट व्यू में लोड करें",
+        "history_delete": "🗑️ रिकॉर्ड हटाएं",
         "scan_progress": "AI GMP ऑडिट प्रगति पर है",
         "scan_eval": "संशोधित शेड्यूल M (2023) और ICH Q9 के विरुद्ध <strong>{sop}</strong> का मूल्यांकन हो रहा है...",
     },
@@ -137,7 +144,7 @@ LANGUAGES = {
         "signup_success": "खाते तयार झाले आहे. ईमेल सत्यापित करून लॉगिन करा.",
         "login_failed": "लॉगिन अयशस्वी",
         "signup_failed": "साइन अप अयशस्वी",
-        "missing_supabase": "Supabase सीक्रेट्स नाहीत. Streamlit Cloud Secrets मध्ये SUPABASE_URL आणि SUPABASE_ANON_KEY सेट करा.",
+        "missing_supabase": "Supabase सीक्रेट्स नाहीत.",
         "logout_btn": "🚪 लॉगआउट",
         "control_panel": "⚙️ ऑडिट कंट्रोल पॅनेल",
         "api_key_label": "🔑 Gemini API की (पर्यायी)",
@@ -161,14 +168,16 @@ LANGUAGES = {
         "empty_sop": "स्कॅन सुरू करण्यासाठी SOP मजकूर टाका किंवा PDF अपलोड करा.",
         "saved_toast": "ऑडिट खाजगी वॉल्टमध्ये सेव्ह झाले.",
         "save_error": "स्कॅन पूर्ण झाले, पण वॉल्टमध्ये सेव्ह करता आले नाही",
-        "scan_error": "स्कॅन त्रुटी",
+        "scan_error": "स्कॅन त्रुटि",
         "no_gaps": "कोणतीही GMP त्रुटी आढळली नाही.",
         "download_pdf": "📄 बोर्डरूम ऑडिट अहवाल डाउनलोड करा (PDF)",
-        "vault_head": "🗄️ माझे खाजगी जतन केलेले ऑडिट",
-        "vault_empty": "अद्याप कोणतेही ऑडिट जतन केलेले नाही.",
-        "vault_select": "जतन केलेले ऑडिट निवडा",
-        "vault_load": "📂 अहवालामध्ये लोड करा",
-        "vault_delete": "🗑️ रेकॉर्ड हटवा",
+        "history_head": "🕒 मागील ऑडिट इतिहास",
+        "history_empty": "अद्याप कोणतेही मागील ऑडिट आढळलेले नाही.",
+        "history_search": "सुविधा किंवा दस्तऐवज ID शोधा",
+        "history_risk": "जोखीम स्तरानुसार फिल्टर करा",
+        "history_select": "ऑडिट रेकॉर्ड निवडा",
+        "history_load": "📂 अहवालामध्ये लोड करा",
+        "history_delete": "🗑️ रेकॉर्ड हटवा",
         "scan_progress": "AI GMP ऑडिट सुरू आहे",
         "scan_eval": "सुधारित शेड्यूल M (2023) आणि ICH Q9 नुसार <strong>{sop}</strong> तपासले जात आहे...",
     },
@@ -184,7 +193,6 @@ def t(key: str, **kwargs) -> str:
     return template.format(**kwargs) if kwargs else template
 
 
-# --- Futuristic Cyber-Pharma Command Center Theme ---
 st.markdown(
     """
     <style>
@@ -193,8 +201,7 @@ st.markdown(
     @keyframes scanSweep { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
 
     html, body, .stApp, .main, [data-testid="stAppViewContainer"] {
-        overscroll-behavior-y: none !important;
-        overscroll-behavior: contain !important;
+        overscroll-behavior-y: contain !important;
         -webkit-overflow-scrolling: touch !important;
         background-color: #090608 !important;
     }
@@ -221,58 +228,35 @@ st.markdown(
         padding-bottom: 4.5rem !important;
         max-width: 1180px;
     }
-
-    /* Compact Floating Language Centre (Bottom-Right Corner) */
+    /* Clear top-right corner so Streamlit bottom badge never covers Language Centre */
     div[data-testid="stPopover"] {
         position: fixed !important;
-        right: 16px !important;
-        bottom: 16px !important;
-        z-index: 9999 !important;
+        top: 68px !important;
+        right: 14px !important;
+        bottom: auto !important;
+        z-index: 100001 !important;
         width: auto !important;
     }
     div[data-testid="stPopover"] > button {
         border-radius: 999px !important;
-        width: 46px !important;
-        height: 46px !important;
+        width: 44px !important;
+        height: 44px !important;
         padding: 0 !important;
         background: rgba(24, 14, 20, 0.96) !important;
-        border: 1px solid rgba(251, 113, 133, 0.65) !important;
+        border: 1.5px solid rgba(251, 113, 133, 0.85) !important;
         color: #FFF5F5 !important;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7) !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75) !important;
     }
-
-    .rc-hud-bar {
-        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-        padding: 9px 16px; margin-top: 4px; margin-bottom: 14px; border-radius: 12px;
-        background: rgba(20, 12, 16, 0.9); border: 1px solid rgba(251, 113, 133, 0.28);
-        font-size: 11.5px; letter-spacing: 0.07em; text-transform: uppercase; color: #E2CECA;
-    }
-    .rc-status-dot {
-        display: inline-block; width: 8px; height: 8px; border-radius: 999px;
-        background: #FB7185; box-shadow: 0 0 12px #FB7185; margin-right: 8px;
-        animation: pulseDot 2s ease-in-out infinite;
-    }
-    .hero-card {
-        position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center;
-        justify-content: space-between; gap: 20px;
-        background: linear-gradient(135deg, rgba(24, 14, 20, 0.96) 0%, rgba(42, 14, 25, 0.94) 55%, rgba(15, 8, 12, 0.98) 100%);
-        border: 1px solid rgba(251, 113, 133, 0.42); border-radius: 20px; padding: 22px 24px; margin-bottom: 16px;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-    }
+    .rc-hud-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 16px; margin-top: 4px; margin-bottom: 14px; border-radius: 12px; background: rgba(20, 12, 16, 0.9); border: 1px solid rgba(251, 113, 133, 0.28); font-size: 11.5px; letter-spacing: 0.07em; text-transform: uppercase; color: #E2CECA; }
+    .rc-status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: #FB7185; box-shadow: 0 0 12px #FB7185; margin-right: 8px; animation: pulseDot 2s ease-in-out infinite; }
+    .hero-card { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; background: linear-gradient(135deg, rgba(24, 14, 20, 0.96) 0%, rgba(42, 14, 25, 0.94) 55%, rgba(15, 8, 12, 0.98) 100%); border: 1px solid rgba(251, 113, 133, 0.42); border-radius: 20px; padding: 22px 24px; margin-bottom: 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); }
     .hero-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #E11D48, #FDA4AF, #FB7185, transparent); }
     .hero-corner-tl, .hero-corner-br { position: absolute; width: 16px; height: 16px; pointer-events: none; }
     .hero-corner-tl { top: 10px; left: 10px; border-top: 2px solid #FB7185; border-left: 2px solid #FB7185; }
     .hero-corner-br { bottom: 10px; right: 10px; border-bottom: 2px solid #FB7185; border-right: 2px solid #FB7185; }
     .hero-copy { flex: 1 1 320px; min-width: 0; }
-    .hero-pill {
-        display: inline-block; background: rgba(251, 113, 133, 0.14); border: 1px solid rgba(251, 113, 133, 0.78);
-        color: #FDA4AF; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
-    }
-    .hero-title {
-        margin: 0; font-size: clamp(21px, 3.2vw, 32px); line-height: 1.2; font-weight: 800;
-        background: linear-gradient(90deg, #FFFFFF 0%, #FFE4E6 55%, #FDA4AF 100%);
-        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
+    .hero-pill { display: inline-block; background: rgba(251, 113, 133, 0.14); border: 1px solid rgba(251, 113, 133, 0.78); color: #FDA4AF; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px; }
+    .hero-title { margin: 0; font-size: clamp(21px, 3.2vw, 32px); line-height: 1.2; font-weight: 800; background: linear-gradient(90deg, #FFFFFF 0%, #FFE4E6 55%, #FDA4AF 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .hero-sub { margin: 9px 0 0; color: #E2CECA; font-size: 13.5px; line-height: 1.5; }
     .hero-orbit-wrap { position: relative; flex: 0 0 132px; width: 132px; height: 132px; display: flex; align-items: center; justify-content: center; }
     .hero-orbit-ring { position: absolute; inset: 0; border-radius: 999px; border: 2px dashed rgba(251, 113, 133, 0.65); animation: haloSpin 18s linear infinite; }
@@ -322,17 +306,6 @@ st.markdown(
     .stButton > button { border-radius: 12px !important; border: 1px solid rgba(251, 113, 133, 0.3) !important; background: rgba(28, 17, 23, 0.9) !important; color: #FFF5F5 !important; font-weight: 600 !important; }
     .stButton > button[kind="primary"] { background: linear-gradient(135deg, #BE123C 0%, #E11D48 52%, #FB7185 100%) !important; color: #FFF5F5 !important; border: 1px solid rgba(255, 245, 245, 0.22) !important; border-radius: 14px !important; font-weight: 700 !important; padding: 0.72rem 1.2rem !important; }
     div[data-testid="stMetric"] { background: linear-gradient(180deg, #1B1117 0%, #130B10 100%); border: 1px solid rgba(251, 113, 133, 0.28); border-radius: 14px; padding: 14px 16px; }
-    @media (max-width: 768px) {
-        header[data-testid="stHeader"] { height: 3.6rem !important; }
-        .block-container { padding-top: 4.65rem !important; }
-        .hero-card { flex-direction: column-reverse; align-items: flex-start; padding: 18px; gap: 14px; }
-        .hero-orbit-wrap { flex: 0 0 104px; width: 104px; height: 104px; align-self: center; }
-        .hero-photo { width: 88px; height: 88px; }
-        .rc-strip { grid-template-columns: 1fr; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-        .hero-orbit-ring, .rc-status-dot, .rc-scan-ring, .rc-scan-sweep { animation: none !important; }
-    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -449,12 +422,7 @@ def render_language_selector(key_suffix: str = "corner"):
     lang_keys = list(LANGUAGES.keys())
     idx = lang_keys.index(st.session_state.ui_lang) if st.session_state.ui_lang in lang_keys else 0
     with st.popover("🌐", help=t("lang_label")):
-        chosen = st.selectbox(
-            t("lang_label"),
-            lang_keys,
-            index=idx,
-            key=f"lang_select_{key_suffix}",
-        )
+        chosen = st.selectbox(t("lang_label"), lang_keys, index=idx, key=f"lang_select_{key_suffix}")
         if chosen != st.session_state.ui_lang:
             st.session_state.ui_lang = chosen
             st.rerun()
@@ -471,7 +439,6 @@ def render_auth_gate():
         """,
         unsafe_allow_html=True,
     )
-
     client = get_supabase_client()
     if client is None:
         st.error(t("missing_supabase"))
@@ -481,31 +448,25 @@ def render_auth_gate():
     _, center, _ = st.columns([1, 1.8, 1])
     with center:
         tab_login, tab_signup = st.tabs([t("login_tab"), t("signup_tab")])
-
         with tab_login:
             with st.form("rc_login_form"):
                 email = st.text_input(t("email_label"), placeholder="auditor@company.com")
                 password = st.text_input(t("password_label"), type="password", placeholder="••••••••")
                 if st.form_submit_button(t("sign_in_btn"), type="primary", width="stretch"):
                     try:
-                        res = client.auth.sign_in_with_password(
-                            {"email": email.strip(), "password": password}
-                        )
+                        res = client.auth.sign_in_with_password({"email": email.strip(), "password": password})
                         st.session_state.auth_session = res.session
                         st.session_state.last_report = None
                         st.rerun()
                     except Exception as exc:
                         st.error(f"{t('login_failed')}: {exc}")
-
         with tab_signup:
             with st.form("rc_signup_form"):
                 su_email = st.text_input(t("email_label"), key="rc_su_email", placeholder="newuser@company.com")
                 su_pass = st.text_input(t("password_new_label"), type="password", key="rc_su_pass")
                 if st.form_submit_button(t("create_acc_btn"), width="stretch"):
                     try:
-                        res = client.auth.sign_up(
-                            {"email": su_email.strip(), "password": su_pass}
-                        )
+                        res = client.auth.sign_up({"email": su_email.strip(), "password": su_pass})
                         if res.session:
                             st.session_state.auth_session = res.session
                             st.session_state.last_report = None
@@ -513,7 +474,6 @@ def render_auth_gate():
                         st.success(t("signup_success"))
                     except Exception as exc:
                         st.error(f"{t('signup_failed')}: {exc}")
-
     render_language_selector("auth")
 
 
@@ -539,13 +499,7 @@ def save_audit_record(authed_db, user_id: str, facility: str, doc_id: str, scope
 
 def load_my_audit_records(authed_db) -> list[dict]:
     try:
-        resp = (
-            authed_db.table("audit_records")
-            .select("id, facility_name, document_id, risk_level, rpn_score, summary_json, created_at")
-            .order("created_at", desc=True)
-            .limit(50)
-            .execute()
-        )
+        resp = authed_db.table("audit_records").select("id, facility_name, document_id, risk_level, rpn_score, summary_json, created_at").order("created_at", desc=True).limit(100).execute()
         return resp.data or []
     except Exception:
         return []
@@ -599,18 +553,11 @@ def sla_and_owner(rpn: int, clause_ref: str) -> tuple[str, str]:
 def render_scan_hud(model_name: str, sop_label: str) -> str:
     return (
         f'<div class="rc-scan-hud">'
-        f'<div class="rc-scan-top">'
-        f'<div class="rc-scan-title"><span class="rc-scan-ring"></span><span>{t("scan_progress")}</span></div>'
-        f'<span class="rc-scan-model">{model_name.upper()}</span>'
-        f'</div>'
+        f'<div class="rc-scan-top"><div class="rc-scan-title"><span class="rc-scan-ring"></span><span>{t("scan_progress")}</span></div>'
+        f'<span class="rc-scan-model">{model_name.upper()}</span></div>'
         f'<div style="font-size:12px;color:#E2CECA;margin-top:6px;">{t("scan_eval", sop=sop_label)}</div>'
-        f'<div class="rc-scan-stages">'
-        f'<span class="rc-scan-stage active">01 PARSING SOP</span>'
-        f'<span class="rc-scan-stage active">02 ICH Q9 RPN</span>'
-        f'<span class="rc-scan-stage">03 CAPA MATRIX</span>'
-        f'</div>'
-        f'<div class="rc-scan-track"><div class="rc-scan-sweep"></div></div>'
-        f'</div>'
+        f'<div class="rc-scan-stages"><span class="rc-scan-stage active">01 PARSING SOP</span><span class="rc-scan-stage active">02 ICH Q9 RPN</span><span class="rc-scan-stage">03 CAPA MATRIX</span></div>'
+        f'<div class="rc-scan-track"><div class="rc-scan-sweep"></div></div></div>'
     )
 
 
@@ -628,8 +575,7 @@ def render_ranked_pillars(pillar_map: dict, target: int = 80) -> None:
         else:
             badge_cls, badge_txt, fill_cls = "rc-badge-low", "PASS", "rc-fill-ok"
         rows.append(
-            f'<div class="rc-pillar-row">'
-            f'<div class="rc-pillar-head"><span class="rc-pillar-name">{label}</span>'
+            f'<div class="rc-pillar-row"><div class="rc-pillar-head"><span class="rc-pillar-name">{label}</span>'
             f'<span class="rc-pillar-stats">{delta_html}<strong>{score}/100</strong><span class="{badge_cls}">{badge_txt}</span></span></div>'
             f'<div class="rc-track"><div class="{fill_cls}" style="width: {score}%;"></div></div></div>'
         )
@@ -688,34 +634,184 @@ def _pdf_safe_text(text: str) -> str:
     return cleaned.encode("latin-1", errors="replace").decode("latin-1")
 
 
+def _build_pdf_charts(report: ComplianceReport, rpn_rows: list) -> tuple[bytes, bytes]:
+    pillars = [
+        ("QMS & ICH Q9", report.pillar_scores.quality_management_qrm),
+        ("Premises & Contam.", report.pillar_scores.premises_contamination_control),
+        ("Storage & WH", report.pillar_scores.storage_warehouse_controls),
+        ("Equipment & Cal.", report.pillar_scores.equipment_calibration),
+        ("Docs (ALCOA+)", report.pillar_scores.documentation_data_integrity),
+        ("Personnel & IPM", report.pillar_scores.personnel_hygiene_pest_control),
+    ]
+    labels = [p[0] for p in pillars][::-1]
+    scores = [p[1] for p in pillars][::-1]
+    colors = ["#E11D48" if s < 50 else ("#F59E0B" if s < 80 else "#10B981") for s in scores]
+
+    fig, ax = plt.subplots(figsize=(6.4, 2.4), dpi=180)
+    fig.patch.set_facecolor("#120A0E")
+    ax.set_facecolor("#1B1016")
+    bars = ax.barh(labels, scores, color=colors, height=0.58)
+    ax.axvline(80, color="#FDA4AF", linestyle="--", linewidth=1.1, label="80% GMP Target")
+    ax.set_xlim(0, 108)
+    ax.tick_params(colors="#FFF5F5", labelsize=8)
+    for sp in ["top", "right"]:
+        ax.spines[sp].set_visible(False)
+    for sp in ["bottom", "left"]:
+        ax.spines[sp].set_color("#4A2230")
+    for bar, val in zip(bars, scores):
+        ax.text(val + 2, bar.get_y() + bar.get_height() / 2, f"{val}%", va="center", color="#FFF5F5", fontsize=8, fontweight="bold")
+    ax.set_title("Schedule M Pillar Readiness vs Target", color="#FDA4AF", fontsize=10, fontweight="bold", loc="left")
+    ax.legend(loc="lower right", facecolor="#120A0E", edgecolor="#4A2230", labelcolor="#FFF5F5", fontsize=7.5)
+    plt.tight_layout()
+    buf_p = io.BytesIO()
+    fig.savefig(buf_p, format="png", facecolor=fig.get_facecolor())
+    plt.close(fig)
+
+    top_rpn = sorted(rpn_rows, key=lambda x: x["RPN"], reverse=True)[:5] if rpn_rows else []
+    r_labels = [r["Clause"][:20] for r in top_rpn][::-1] or ["No Gaps"]
+    r_vals = [r["RPN"] for r in top_rpn][::-1] or [0]
+    r_colors = ["#E11D48" if v >= 200 else ("#F59E0B" if v >= 80 else "#10B981") for v in r_vals]
+
+    fig2, ax2 = plt.subplots(figsize=(6.4, 2.1), dpi=180)
+    fig2.patch.set_facecolor("#120A0E")
+    ax2.set_facecolor("#1B1016")
+    bars2 = ax2.barh(r_labels, r_vals, color=r_colors, height=0.55)
+    ax2.set_xlim(0, max(r_vals + [100]) * 1.2)
+    ax2.tick_params(colors="#FFF5F5", labelsize=8)
+    for sp in ["top", "right"]:
+        ax2.spines[sp].set_visible(False)
+    for sp in ["bottom", "left"]:
+        ax2.spines[sp].set_color("#4A2230")
+    for bar, val in zip(bars2, r_vals):
+        ax2.text(val + max(r_vals + [10]) * 0.02, bar.get_y() + bar.get_height() / 2, f"{val}", va="center", color="#FFF5F5", fontsize=8, fontweight="bold")
+    ax2.set_title("Highest ICH Q9 Risk Priority Numbers (S x O x D)", color="#FDA4AF", fontsize=10, fontweight="bold", loc="left")
+    plt.tight_layout()
+    buf_r = io.BytesIO()
+    fig2.savefig(buf_r, format="png", facecolor=fig2.get_facecolor())
+    plt.close(fig2)
+    return buf_p.getvalue(), buf_r.getvalue()
+
+
+def _draw_capa_flowchart(pdf: FPDF) -> None:
+    pdf.set_font("Helvetica", "B", 11)
+    pdf.set_text_color(159, 18, 57)
+    pdf.cell(0, 7, "CAPA & CDSCO Remediation Workflow", new_x="LMARGIN", new_y="NEXT")
+
+    fig, ax = plt.subplots(figsize=(7.6, 1.3), dpi=180)
+    fig.patch.set_facecolor("#FFFFFF")
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 2)
+    ax.axis("off")
+
+    steps = [
+        ("1. Quarantine", "#9F1239"),
+        ("2. Root Cause", "#BE123C"),
+        ("3. CAPA Plan", "#D97706"),
+        ("4. Verification", "#0F766E"),
+        ("5. QA Release", "#047857"),
+    ]
+    xs = [0.2, 2.2, 4.2, 6.2, 8.2]
+    for i, ((label, col), x) in enumerate(zip(steps, xs)):
+        ax.add_patch(FancyBboxPatch((x, 0.4), 1.55, 1.1, boxstyle="round,pad=0.08,rounding_size=0.18", facecolor=col, edgecolor="none"))
+        ax.text(x + 0.775, 0.95, label, ha="center", va="center", color="#FFFFFF", fontsize=8, fontweight="bold")
+        if i < len(steps) - 1:
+            ax.add_patch(FancyArrowPatch((x + 1.62, 0.95), (xs[i + 1] - 0.06, 0.95), arrowstyle="->", mutation_scale=12, color="#334155", lw=1.4))
+
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", bbox_inches="tight", pad_inches=0.04)
+    plt.close(fig)
+    pdf.image(io.BytesIO(buf.getvalue()), x=pdf.l_margin, w=pdf.epw)
+    pdf.ln(3)
+
+
 def build_pdf_report(report: ComplianceReport, facility_name: str, sop_no: str, scope: str) -> bytes:
+    rpn_rows = []
+    for g in report.findings:
+        rpn = g.severity * g.occurrence * g.detection
+        sla, owner = sla_and_owner(rpn, g.clause_ref)
+        rpn_rows.append({"Clause": g.clause_ref, "RPN": rpn, "SLA": sla, "Owner": owner, "Gap": g.observation, "CAPA": g.capa_recommendation})
+
     pdf = FPDF()
-    pdf.set_auto_page_break(auto=True, margin=15)
+    pdf.set_auto_page_break(auto=True, margin=14)
     pdf.add_page()
-    usable_w = pdf.epw
 
-    def write_block(text: str, line_h: float = 5.5, bold: bool = False, size: int = 10):
-        pdf.set_x(pdf.l_margin)
-        pdf.set_font("Helvetica", "B" if bold else "", size)
-        pdf.multi_cell(usable_w, line_h, _pdf_safe_text(text), new_x="LMARGIN", new_y="NEXT")
+    pdf.set_fill_color(24, 12, 18)
+    pdf.rect(0, 0, 210, 38, style="F")
+    pdf.set_xy(14, 9)
+    pdf.set_font("Helvetica", "B", 16)
+    pdf.set_text_color(255, 245, 245)
+    pdf.cell(0, 8, "REGICOMP // BOARDROOM GMP AUDIT REPORT", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_x(14)
+    pdf.set_font("Helvetica", "", 9.5)
+    pdf.set_text_color(253, 164, 175)
+    pdf.cell(0, 6, f"Facility: {_pdf_safe_text(facility_name)}  |  SOP: {_pdf_safe_text(sop_no)}  |  {datetime.now().strftime('%Y-%m-%d %H:%M')}", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_y(44)
 
-    write_block("RegiComp - Revised Schedule M & ICH Q9 Audit Report", line_h=9, bold=True, size=15)
-    write_block(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')}", line_h=6, size=10)
-    write_block(f"Facility: {facility_name}", line_h=6, size=10)
-    write_block(f"Document / SOP No.: {sop_no}", line_h=6, size=10)
-    write_block(f"Scope: {scope}", line_h=6, size=10)
+    peak_rpn = max((r["RPN"] for r in rpn_rows), default=0)
+    holds_24h = sum(1 for r in rpn_rows if r["RPN"] >= 200)
+    kpis = [
+        ("COMPLIANCE SCORE", f"{report.overall_compliance_score}%"),
+        ("RISK LEVEL", report.risk_classification),
+        ("PEAK RPN", str(peak_rpn)),
+        ("24H HOLDS", str(holds_24h)),
+    ]
+    col_w = pdf.epw / 4
+    for label, val in kpis:
+        pdf.set_fill_color(248, 250, 252)
+        pdf.set_draw_color(203, 213, 225)
+        pdf.cell(col_w, 14, f"{label}: {_pdf_safe_text(val)}", border=1, fill=True, align="C")
+    pdf.ln(20)
+
+    pdf.set_font("Helvetica", "B", 11)
+    pdf.set_text_color(159, 18, 57)
+    pdf.cell(0, 7, "Executive Summary & Scope", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font("Helvetica", "", 9.5)
+    pdf.set_text_color(30, 41, 59)
+    pdf.multi_cell(pdf.epw, 5.2, _pdf_safe_text(f"Scope: {scope}\n{report.executive_summary}"), new_x="LMARGIN", new_y="NEXT")
     pdf.ln(3)
-    write_block(f"Overall Compliance Score: {report.overall_compliance_score}/100 ({report.risk_classification})", line_h=7, bold=True, size=12)
-    write_block(report.executive_summary, line_h=6, size=10)
-    pdf.ln(3)
-    write_block("GMP Gap Findings & ICH Q9 RPN Assessment", line_h=7, bold=True, size=12)
-    for idx, gap in enumerate(report.findings, start=1):
-        rpn = gap.severity * gap.occurrence * gap.detection
-        sla, owner = sla_and_owner(rpn, gap.clause_ref)
-        write_block(f"{idx}. [{gap.clause_ref}] RPN={rpn} ({sla} | {owner})", line_h=6, bold=True, size=10)
-        write_block(f"Gap: {gap.observation}", line_h=5.5, size=10)
-        write_block(f"CAPA: {gap.capa_recommendation}", line_h=5.5, size=10)
-        pdf.ln(2)
+
+    _draw_capa_flowchart(pdf)
+
+    pillar_png, rpn_png = _build_pdf_charts(report, rpn_rows)
+    pdf.image(io.BytesIO(pillar_png), x=pdf.l_margin, w=pdf.epw)
+    pdf.ln(2)
+    pdf.image(io.BytesIO(rpn_png), x=pdf.l_margin, w=pdf.epw)
+    pdf.ln(4)
+
+    pdf.set_font("Helvetica", "B", 11)
+    pdf.set_text_color(159, 18, 57)
+    pdf.cell(0, 7, "Priority CAPA Matrix Table", new_x="LMARGIN", new_y="NEXT")
+
+    widths = [34, 16, 26, 30, 42, 44]
+    headers = ["Clause", "RPN", "SLA", "Owner", "Gap Observation", "CAPA Action"]
+    pdf.set_fill_color(159, 18, 57)
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 8)
+    for w, h in zip(widths, headers):
+        pdf.cell(w, 7, h, border=1, fill=True, align="C")
+    pdf.ln()
+
+    pdf.set_font("Helvetica", "", 7.8)
+    pdf.set_text_color(15, 23, 42)
+    for row in sorted(rpn_rows, key=lambda x: x["RPN"], reverse=True):
+        vals = [
+            _pdf_safe_text(row["Clause"])[:26],
+            str(row["RPN"]),
+            _pdf_safe_text(row["SLA"]),
+            _pdf_safe_text(row["Owner"]),
+            _pdf_safe_text(row["Gap"])[:85],
+            _pdf_safe_text(row["CAPA"])[:90],
+        ]
+        row_h = 12
+        if pdf.get_y() + row_h > pdf.page_break_trigger:
+            pdf.add_page()
+        x0, y0 = pdf.get_x(), pdf.get_y()
+        for w, v in zip(widths, vals):
+            pdf.set_xy(x0, y0)
+            pdf.multi_cell(w, row_h / 2, v, border=1)
+            x0 += w
+        pdf.set_xy(pdf.l_margin, y0 + row_h)
+
     return bytes(pdf.output())
 
 
@@ -752,6 +848,8 @@ with st.sidebar:
     facility_name = st.text_input(t("facility_label"), value="Apex Pharma Formulations (Unit-II)")
     sop_no = st.text_input(t("doc_label"), value="SOP-WH-01 (Warehouse Storage)")
     scope = st.selectbox(t("scope_label"), SCOPE_OPTIONS, index=0)
+
+render_language_selector("main_corner")
 
 st.markdown(
     '<div class="rc-hud-bar">'
@@ -791,19 +889,13 @@ st.markdown(f'<div class="rc-section-head">{t("presets_head")}</div>', unsafe_al
 d1, d2, d3 = st.columns(3)
 with d1:
     if st.button(t("preset_faulty"), width="stretch"):
-        st.session_state.sop_text = FAULTY_SOP
-        st.session_state.last_report = None
-        st.rerun()
+        st.session_state.sop_text = FAULTY_SOP; st.session_state.last_report = None; st.rerun()
 with d2:
     if st.button(t("preset_partial"), width="stretch"):
-        st.session_state.sop_text = PARTIAL_SOP
-        st.session_state.last_report = None
-        st.rerun()
+        st.session_state.sop_text = PARTIAL_SOP; st.session_state.last_report = None; st.rerun()
 with d3:
     if st.button(t("preset_compliant"), width="stretch"):
-        st.session_state.sop_text = COMPLIANT_SOP
-        st.session_state.last_report = None
-        st.rerun()
+        st.session_state.sop_text = COMPLIANT_SOP; st.session_state.last_report = None; st.rerun()
 
 st.markdown(f'<div class="rc-section-head">{t("ingestion_head")}</div>', unsafe_allow_html=True)
 uploaded_pdf = st.file_uploader(t("upload_label"), type=["pdf"])
@@ -830,10 +922,7 @@ if st.button(t("scan_btn"), type="primary", width="stretch"):
         status_slot = st.empty()
         status_slot.markdown(render_scan_hud(selected_model, sop_no), unsafe_allow_html=True)
         try:
-            scanned = run_compliance_scan(
-                api_key=resolved_key, model_name=selected_model, facility_name=facility_name,
-                sop_no=sop_no, scope=scope, document_text=sop_text_input,
-            )
+            scanned = run_compliance_scan(api_key=resolved_key, model_name=selected_model, facility_name=facility_name, sop_no=sop_no, scope=scope, document_text=sop_text_input)
             st.session_state.last_report = scanned
             peak_rpn = max((g.severity * g.occurrence * g.detection for g in scanned.findings), default=0)
             if authed_db is not None:
@@ -854,11 +943,7 @@ if report is not None:
         rpn = f.severity * f.occurrence * f.detection
         tier = "Critical" if rpn >= 200 else ("Moderate" if rpn >= 80 else "Low")
         sla, owner = sla_and_owner(rpn, f.clause_ref)
-        rpn_rows.append({
-            "Tier": tier, "SLA": sla, "Owner": owner, "Clause": f.clause_ref,
-            "Gap Observation": f.observation, "S": f.severity, "O": f.occurrence, "D": f.detection,
-            "RPN": rpn, "CAPA Recommendation": f.capa_recommendation,
-        })
+        rpn_rows.append({"Tier": tier, "SLA": sla, "Owner": owner, "Clause": f.clause_ref, "Gap Observation": f.observation, "S": f.severity, "O": f.occurrence, "D": f.detection, "RPN": rpn, "CAPA Recommendation": f.capa_recommendation})
     df_gaps = pd.DataFrame(rpn_rows) if rpn_rows else pd.DataFrame()
     max_rpn = max((r["RPN"] for r in rpn_rows), default=0)
     crit_count = sum(1 for r in rpn_rows if r["RPN"] >= 200)
@@ -920,40 +1005,67 @@ if report is not None:
     pdf_bytes = build_pdf_report(report, facility_name, sop_no, scope)
     st.download_button(t("download_pdf"), pdf_bytes, "RegiComp_Audit_Report.pdf", "application/pdf", width="stretch")
 
-st.markdown(f'<div class="rc-section-head">{t("vault_head")}</div>', unsafe_allow_html=True)
+# --- Past Audits History Section ---
+st.markdown(f'<div class="rc-section-head">{t("history_head")}</div>', unsafe_allow_html=True)
 saved_records = load_my_audit_records(authed_db) if authed_db is not None else []
 if not saved_records:
-    st.caption(t("vault_empty"))
+    st.caption(t("history_empty"))
 else:
-    vault_rows = [
-        {
-            "Facility": r.get("facility_name", ""),
-            "Document": r.get("document_id", ""),
-            "Risk": r.get("risk_level", ""),
-            "Peak RPN": r.get("rpn_score", 0),
-            "Score": (r.get("summary_json") or {}).get("score", "-"),
-            "Saved At": str(r.get("created_at", ""))[:19],
-        }
-        for r in saved_records
+    f_col1, f_col2 = st.columns([2, 1])
+    with f_col1:
+        search_q = st.text_input(t("history_search"), placeholder="SOP-WH-01 or Apex").strip().lower()
+    with f_col2:
+        risk_options = sorted({str(r.get("risk_level", "")) for r in saved_records if r.get("risk_level")})
+        risk_filter = st.multiselect(t("history_risk"), risk_options, default=risk_options)
+
+    filtered_records = [
+        r for r in saved_records
+        if (not risk_filter or str(r.get("risk_level", "")) in risk_filter)
+        and (not search_q or search_q in str(r.get("facility_name", "")).lower() or search_q in str(r.get("document_id", "")).lower())
     ]
-    st.dataframe(pd.DataFrame(vault_rows), width="stretch", hide_index=True)
-    options = {f"{r.get('document_id', 'DOC')} • {str(r.get('created_at', ''))[:16]}": r for r in saved_records if r.get("id")}
-    if options:
-        picked_label = st.selectbox(t("vault_select"), list(options.keys()))
+
+    if not filtered_records:
+        st.caption(t("history_empty"))
+    else:
+        history_rows = [
+            {
+                "Date": str(r.get("created_at", ""))[:19],
+                "Facility": r.get("facility_name", ""),
+                "Document": r.get("document_id", ""),
+                "Risk": r.get("risk_level", ""),
+                "Peak RPN": r.get("rpn_score", 0),
+                "Score": f"{(r.get('summary_json') or {}).get('score', '-')}%" if (r.get("summary_json") or {}).get("score") is not None else "-",
+            }
+            for r in filtered_records
+        ]
+        st.dataframe(pd.DataFrame(history_rows), width="stretch", hide_index=True)
+
+        options = {
+            f"{str(r.get('created_at', ''))[:16]} • {r.get('document_id', 'DOC')} ({r.get('risk_level', '')})": r
+            for r in filtered_records
+            if r.get("id")
+        }
+        picked_label = st.selectbox(t("history_select"), list(options.keys()))
         picked_rec = options[picked_label]
+        summary_data = picked_rec.get("summary_json") or {}
+        if summary_data.get("executive_summary"):
+            st.markdown(
+                f'<div class="rc-panel"><strong>{picked_rec.get("document_id", "")}</strong> • {picked_rec.get("facility_name", "")}'
+                f'<p style="margin:6px 0 0;color:#E2CECA;">{summary_data.get("executive_summary")}</p></div>',
+                unsafe_allow_html=True,
+            )
+
         c_open, c_del = st.columns(2)
         with c_open:
-            if st.button(t("vault_load"), width="stretch"):
-                payload = (picked_rec.get("summary_json") or {}).get("report")
+            if st.button(t("history_load"), width="stretch"):
+                payload = summary_data.get("report")
                 if payload:
                     st.session_state.last_report = ComplianceReport.model_validate(payload)
                     st.rerun()
         with c_del:
-            if st.button(t("vault_delete"), width="stretch"):
+            if st.button(t("history_delete"), width="stretch"):
                 ok, msg = delete_audit_record(authed_db, picked_rec["id"])
                 if ok:
                     st.rerun()
                 else:
                     st.error(msg)
-
-render_language_selector("main_corner")

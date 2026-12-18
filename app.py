@@ -69,6 +69,9 @@ LANGUAGES = {
         "scan_error": "Scan error",
         "no_gaps": "No GMP gaps identified.",
         "download_pdf": "📄 Download Boardroom Audit Report (PDF)",
+        "inspector_head": "🕵️ AI CDSCO Inspector (Live Q&A)",
+        "inspector_sub": "Ask questions on Revised Schedule M (2023), ICH Q9, ALCOA+, or your active audit report.",
+        "inspector_placeholder": "Ask the CDSCO Inspector (e.g., How should rejected materials be segregated?)",
         "history_head": "🕒 Past Audits History",
         "history_empty": "No past audits found yet. Complete a scan above to build your history.",
         "history_search": "Filter by Facility or Document ID",
@@ -120,6 +123,9 @@ LANGUAGES = {
         "scan_error": "स्कैन त्रुटि",
         "no_gaps": "कोई GMP कमी नहीं मिली।",
         "download_pdf": "📄 बोर्डरूम ऑडिट रिपोर्ट डाउनलोड करें (PDF)",
+        "inspector_head": "🕵️ AI CDSCO इंस्पेक्टर (लाइव प्रश्नोत्तरी)",
+        "inspector_sub": "संशोधित शेड्यूल M (2023), ICH Q9, ALCOA+ या अपनी वर्तमान ऑडिट रिपोर्ट के बारे में पूछें।",
+        "inspector_placeholder": "CDSCO इंस्पेक्टर से पूछें (जैसे: अस्वीकृत सामग्री को कैसे अलग रखें?)",
         "history_head": "🕒 पिछले ऑडिट का इतिहास",
         "history_empty": "अभी तक कोई पिछला ऑडिट नहीं मिला है।",
         "history_search": "सुविधा या दस्तावेज़ ID से खोजें",
@@ -171,6 +177,9 @@ LANGUAGES = {
         "scan_error": "स्कॅन त्रुटी",
         "no_gaps": "कोणतीही GMP त्रुटी आढळली नाही.",
         "download_pdf": "📄 बोर्डरूम ऑडिट अहवाल डाउनलोड करा (PDF)",
+        "inspector_head": "🕵️ AI CDSCO निरीक्षक (थेट प्रश्नोत्तरी)",
+        "inspector_sub": "सुधारित शेड्यूल M (2023), ICH Q9, ALCOA+ किंवा तुमच्या ऑडिट अहवालाबाबत विचारा.",
+        "inspector_placeholder": "CDSCO निरीक्षकाला विचारा (उदा: नाकारलेली सामग्री वेगळी कशी ठेवावी?)",
         "history_head": "🕒 मागील ऑडिट इतिहास",
         "history_empty": "अद्याप कोणतेही मागील ऑडिट आढळलेले नाही.",
         "history_search": "सुविधा किंवा दस्तऐवज ID शोधा",
@@ -259,44 +268,11 @@ st.markdown(
     .hero-orbit-ring { position: absolute; inset: 0; border-radius: 999px; border: 2px dashed rgba(251, 113, 133, 0.65); animation: haloSpin 18s linear infinite; }
     .hero-photo { width: 114px; height: 114px; border-radius: 999px; overflow: hidden; border: 2px solid #FB7185; background: #120B0E; }
     .hero-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 999px; display: block; }
-
-    /* Responsive 2x2 on mobile/narrow, 4-col on wide desktop */
-    .rc-strip {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-        margin-bottom: 18px;
-    }
-    .rc-chip {
-        background: linear-gradient(180deg, rgba(26, 16, 22, 0.94) 0%, rgba(16, 10, 13, 0.97) 100%);
-        border: 1px solid rgba(251, 113, 133, 0.24);
-        border-left: 3px solid #FB7185;
-        border-radius: 12px;
-        padding: 12px 14px;
-        min-width: 0;
-    }
-    .rc-chip-label {
-        font-size: 10.5px;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: #CBB5B0;
-        line-height: 1.25;
-    }
-    .rc-chip-val {
-        font-size: 13.5px;
-        font-weight: 700;
-        color: #FFF5F5;
-        margin-top: 5px;
-        white-space: normal;
-        overflow-wrap: anywhere;
-        line-height: 1.35;
-    }
-    @media (min-width: 960px) {
-        .rc-strip {
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-        }
-    }
-
+    .rc-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .rc-chip { background: linear-gradient(180deg, rgba(26, 16, 22, 0.94) 0%, rgba(16, 10, 13, 0.97) 100%); border: 1px solid rgba(251, 113, 133, 0.24); border-left: 3px solid #FB7185; border-radius: 12px; padding: 12px 14px; min-width: 0; }
+    .rc-chip-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: #CBB5B0; line-height: 1.25; }
+    .rc-chip-val { font-size: 13.5px; font-weight: 700; color: #FFF5F5; margin-top: 5px; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+    @media (min-width: 960px) { .rc-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .rc-section-head { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #FDA4AF; margin: 14px 0 8px; }
     .rc-verdict { border-radius: 16px; padding: 16px 20px; margin-bottom: 14px; border: 1px solid rgba(251, 113, 133, 0.45); background: linear-gradient(135deg, rgba(64, 14, 28, 0.92) 0%, rgba(20, 11, 16, 0.97) 100%); }
     .rc-verdict.warn { border-color: rgba(245, 158, 11, 0.55); background: linear-gradient(135deg, rgba(58, 36, 12, 0.88) 0%, rgba(20, 13, 14, 0.97) 100%); }
@@ -657,6 +633,48 @@ Evaluate against CDSCO Revised Schedule M (2023) requirements and ICH Q9 Quality
     return ComplianceReport.model_validate_json(response.text)
 
 
+def ask_cdsco_inspector(
+    api_key: str,
+    model_name: str,
+    question: str,
+    ui_lang: str,
+    facility_name: str,
+    sop_no: str,
+    report_obj: ComplianceReport | None = None,
+) -> str:
+    client = genai.Client(api_key=api_key)
+    report_context = "No active scan report loaded yet."
+    if report_obj is not None:
+        gap_lines = [
+            f"- [{g.clause_ref}] RPN={g.severity * g.occurrence * g.detection}: {g.observation}"
+            for g in report_obj.findings[:6]
+        ]
+        report_context = (
+            f"Active Audit Score: {report_obj.overall_compliance_score}/100 ({report_obj.risk_classification})\n"
+            f"Summary: {report_obj.executive_summary}\n"
+            f"Key Gaps:\n" + ("\n".join(gap_lines) if gap_lines else "None")
+        )
+
+    prompt = f"""You are a senior CDSCO Drug Inspector and Revised Schedule M (2023) / ICH Q9 / ALCOA+ GMP expert in India.
+Reply strictly in {ui_lang}. Be clear, practical, structured, and direct.
+Do not invent exact clause numbers if uncertain; cite general Schedule M sections when unsure.
+
+Facility: {facility_name}
+Document / SOP No.: {sop_no}
+Audit Context:
+{report_context}
+
+User Query:
+{question}
+"""
+    response = client.models.generate_content(
+        model=model_name,
+        contents=prompt,
+        config=types.GenerateContentConfig(temperature=0.3),
+    )
+    return response.text or "No response generated."
+
+
 def _pdf_safe_text(text: str) -> str:
     replacements = {"—": "-", "–": "-", "•": "*", "≥": ">=", "≤": "<=", "“": '"', "”": '"', "’": "'", "‘": "'"}
     cleaned = text or ""
@@ -852,6 +870,8 @@ if "sop_text" not in st.session_state:
     st.session_state.sop_text = FAULTY_SOP
 if "last_report" not in st.session_state:
     st.session_state.last_report = None
+if "inspector_chat" not in st.session_state:
+    st.session_state.inspector_chat = []
 
 if not st.session_state.auth_session:
     render_auth_gate()
@@ -1038,6 +1058,54 @@ if report is not None:
     pdf_bytes = build_pdf_report(report, facility_name, sop_no, scope)
     st.download_button(t("download_pdf"), pdf_bytes, "RegiComp_Audit_Report.pdf", "application/pdf", width="stretch")
 
+# --- AI CDSCO Inspector (Live Q&A) ---
+st.markdown(f'<div class="rc-section-head">{t("inspector_head")}</div>', unsafe_allow_html=True)
+st.caption(t("inspector_sub"))
+
+q1, q2, q3 = st.columns(3)
+quick_q = None
+with q1:
+    if st.button("🔒 Quarantine Cage Rules", width="stretch"):
+        quick_q = "What are the Revised Schedule M requirements for segregating rejected raw materials in a warehouse?"
+with q2:
+    if st.button("📝 ALCOA+ Data Integrity", width="stretch"):
+        quick_q = "Why is noting warehouse temperature in a rough notebook a Schedule M / ALCOA+ violation?"
+with q3:
+    if st.button("🧹 Clear Chat", width="stretch"):
+        st.session_state.inspector_chat = []
+        st.rerun()
+
+for msg in st.session_state.inspector_chat:
+    with st.chat_message(msg["role"], avatar="🕵️" if msg["role"] == "assistant" else "👤"):
+        st.markdown(msg["content"])
+
+user_query = st.chat_input(t("inspector_placeholder")) or quick_q
+if user_query:
+    resolved_key = get_api_key(api_key_override)
+    if not resolved_key:
+        st.error(t("missing_gemini"))
+    else:
+        st.session_state.inspector_chat.append({"role": "user", "content": user_query})
+        with st.chat_message("user", avatar="👤"):
+            st.markdown(user_query)
+        with st.chat_message("assistant", avatar="🕵️"):
+            with st.spinner("Consulting Revised Schedule M guidelines..."):
+                try:
+                    reply = ask_cdsco_inspector(
+                        api_key=resolved_key,
+                        model_name=selected_model,
+                        question=user_query,
+                        ui_lang=st.session_state.ui_lang,
+                        facility_name=facility_name,
+                        sop_no=sop_no,
+                        report_obj=st.session_state.last_report,
+                    )
+                except Exception as exc:
+                    reply = f"Inspector error: {exc}"
+                st.markdown(reply)
+        st.session_state.inspector_chat.append({"role": "assistant", "content": reply})
+
+# --- Past Audits History ---
 st.markdown(f'<div class="rc-section-head">{t("history_head")}</div>', unsafe_allow_html=True)
 saved_records = load_my_audit_records(authed_db) if authed_db is not None else []
 if not saved_records:

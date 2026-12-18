@@ -22,7 +22,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# --- Futuristic Cyber-Pharma Command Center Theme (WebView-Safe) ---
+# --- Futuristic Cyber-Pharma Command Center Theme (Smooth Scroll + PTR Guard) ---
 st.markdown(
     """
     <style>
@@ -38,6 +38,17 @@ st.markdown(
         0% { transform: translateX(-110%); }
         100% { transform: translateX(260%); }
     }
+
+    /* Smooth WebView scrolling & prevent rubber-band PTR interrupts */
+    html, body, .stApp, .main, [data-testid="stAppViewContainer"] {
+        overscroll-behavior-y: none !important;
+        overscroll-behavior: contain !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    [data-testid="stAppViewContainer"], .main, .block-container {
+        touch-action: pan-y pinch-zoom !important;
+    }
+
     .stApp {
         background-color: #090608;
         background-image:
@@ -49,12 +60,12 @@ st.markdown(
         color: #FFF5F5;
     }
     .block-container {
-        padding-top: 2.2rem;
+        padding-top: 2.6rem;
         padding-bottom: 3rem;
         max-width: 1180px;
     }
     header[data-testid="stHeader"] {
-        background: transparent;
+        background: rgba(9, 6, 8, 0.85);
     }
 
     /* Top HUD Telemetry Bar */
@@ -67,9 +78,8 @@ st.markdown(
         padding: 9px 16px;
         margin-bottom: 14px;
         border-radius: 12px;
-        background: rgba(20, 12, 16, 0.88);
+        background: rgba(20, 12, 16, 0.9);
         border: 1px solid rgba(251, 113, 133, 0.28);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
         font-size: 11.5px;
         letter-spacing: 0.07em;
         text-transform: uppercase;
@@ -108,7 +118,7 @@ st.markdown(
         border-radius: 20px;
         padding: 22px 24px;
         margin-bottom: 16px;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 245, 245, 0.08);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
     }
     .hero-card::before {
         content: "";
@@ -170,8 +180,6 @@ st.markdown(
         color: #E2CECA;
         font-size: 13.5px;
         line-height: 1.5;
-        word-break: normal;
-        overflow-wrap: break-word;
     }
 
     /* Orbital Halo Badge */
@@ -240,7 +248,7 @@ st.markdown(
         text-overflow: ellipsis;
     }
 
-    /* Section & Panels */
+    /* Section & Verdict Banners */
     .rc-section-head {
         display: flex;
         align-items: center;
@@ -250,7 +258,34 @@ st.markdown(
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: #FDA4AF;
-        margin: 12px 0 8px;
+        margin: 14px 0 8px;
+    }
+    .rc-verdict {
+        border-radius: 16px;
+        padding: 16px 20px;
+        margin-bottom: 14px;
+        border: 1px solid rgba(251, 113, 133, 0.45);
+        background: linear-gradient(135deg, rgba(64, 14, 28, 0.92) 0%, rgba(20, 11, 16, 0.97) 100%);
+    }
+    .rc-verdict.warn {
+        border-color: rgba(245, 158, 11, 0.55);
+        background: linear-gradient(135deg, rgba(58, 36, 12, 0.88) 0%, rgba(20, 13, 14, 0.97) 100%);
+    }
+    .rc-verdict.ok {
+        border-color: rgba(52, 211, 153, 0.55);
+        background: linear-gradient(135deg, rgba(12, 54, 41, 0.88) 0%, rgba(14, 19, 17, 0.97) 100%);
+    }
+    .rc-verdict-title {
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        color: #FFF5F5;
+    }
+    .rc-verdict-sub {
+        font-size: 13px;
+        color: #E2CECA;
+        margin-top: 5px;
+        line-height: 1.45;
     }
     .rc-panel {
         background: linear-gradient(180deg, rgba(26, 16, 22, 0.9) 0%, rgba(18, 10, 14, 0.94) 100%);
@@ -270,7 +305,6 @@ st.markdown(
         border-radius: 15px;
         background: linear-gradient(135deg, rgba(34, 13, 22, 0.96) 0%, rgba(16, 9, 13, 0.98) 100%);
         border: 1px solid rgba(251, 113, 133, 0.55);
-        box-shadow: 0 0 28px rgba(225, 29, 72, 0.26), inset 0 1px 0 rgba(255, 245, 245, 0.1);
     }
     .rc-scan-top {
         display: flex;
@@ -285,7 +319,6 @@ st.markdown(
         gap: 10px;
         font-size: 13px;
         font-weight: 800;
-        letter-spacing: 0.06em;
         color: #FFF5F5;
     }
     .rc-scan-ring {
@@ -295,12 +328,10 @@ st.markdown(
         border: 2.5px solid rgba(253, 164, 175, 0.25);
         border-top-color: #FB7185;
         animation: haloSpin 0.85s linear infinite;
-        flex-shrink: 0;
     }
     .rc-scan-model {
         font-size: 10.5px;
         font-weight: 700;
-        letter-spacing: 0.08em;
         color: #FDA4AF;
         padding: 3px 10px;
         border-radius: 999px;
@@ -316,7 +347,6 @@ st.markdown(
     .rc-scan-stage {
         font-size: 10px;
         font-weight: 700;
-        letter-spacing: 0.06em;
         padding: 3px 9px;
         border-radius: 8px;
         color: #E2CECA;
@@ -345,81 +375,47 @@ st.markdown(
         background: linear-gradient(90deg, transparent, #E11D48, #FB7185, #FDA4AF, transparent);
         animation: scanSweep 1.6s ease-in-out infinite;
     }
-    div[data-testid="stSpinner"] {
-        background: rgba(24, 13, 19, 0.9) !important;
-        border: 1px solid rgba(251, 113, 133, 0.35) !important;
-        border-radius: 12px !important;
-        padding: 10px 14px !important;
-        color: #FDA4AF !important;
-    }
 
-    /* Custom Neon Pillar Telemetry Grid */
-    .rc-pillar-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-        margin-top: 8px;
+    /* Ranked Pillar Action Rows */
+    .rc-pillar-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
     }
-    .rc-pillar-card {
+    .rc-pillar-row {
         background: linear-gradient(145deg, rgba(28, 15, 22, 0.96) 0%, rgba(15, 9, 13, 0.98) 100%);
-        border: 1px solid rgba(251, 113, 133, 0.25);
+        border: 1px solid rgba(251, 113, 133, 0.24);
         border-radius: 14px;
-        padding: 13px 15px;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+        padding: 12px 15px;
     }
-    .rc-pillar-top {
+    .rc-pillar-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        margin-bottom: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 7px;
     }
     .rc-pillar-name {
-        font-size: 12.5px;
+        font-size: 13px;
         font-weight: 700;
         color: #FFF5F5;
     }
-    .rc-pillar-meta {
+    .rc-pillar-stats {
         display: flex;
         align-items: center;
-        gap: 7px;
-        flex-shrink: 0;
-    }
-    .rc-pillar-score {
-        font-size: 12.5px;
-        font-weight: 800;
-        color: #FDA4AF;
+        gap: 8px;
+        font-size: 12px;
         font-variant-numeric: tabular-nums;
     }
-    .rc-tag-crit, .rc-tag-warn, .rc-tag-ok {
-        font-size: 9.5px;
-        font-weight: 800;
-        letter-spacing: 0.07em;
-        padding: 2px 7px;
-        border-radius: 999px;
-    }
-    .rc-tag-crit {
-        color: #FDA4AF;
-        background: rgba(225, 29, 72, 0.24);
-        border: 1px solid rgba(251, 113, 133, 0.65);
-    }
-    .rc-tag-warn {
-        color: #FCD34D;
-        background: rgba(245, 158, 11, 0.16);
-        border: 1px solid rgba(245, 158, 11, 0.55);
-    }
-    .rc-tag-ok {
-        color: #6EE7B7;
-        background: rgba(16, 185, 129, 0.16);
-        border: 1px solid rgba(52, 211, 153, 0.55);
-    }
+    .rc-delta-neg { color: #FDA4AF; font-weight: 700; }
+    .rc-delta-pos { color: #6EE7B7; font-weight: 700; }
     .rc-track {
         position: relative;
         width: 100%;
         height: 9px;
         border-radius: 999px;
-        background: rgba(255, 245, 245, 0.07);
-        border: 1px solid rgba(251, 113, 133, 0.16);
+        background: rgba(255, 245, 245, 0.08);
         overflow: hidden;
     }
     .rc-fill-crit {
@@ -438,7 +434,7 @@ st.markdown(
         background: linear-gradient(90deg, #047857 0%, #10B981 65%, #6EE7B7 100%);
     }
 
-    /* Finding Cards */
+    /* Priority Action Queue Cards */
     .rc-finding-card {
         background: linear-gradient(135deg, rgba(28, 16, 22, 0.95) 0%, rgba(17, 10, 14, 0.98) 100%);
         border: 1px solid rgba(251, 113, 133, 0.25);
@@ -454,20 +450,19 @@ st.markdown(
         font-size: 10.5px;
         font-weight: 700;
     }
-    .rc-badge-crit {
-        background: rgba(225, 29, 72, 0.24);
-        border: 1px solid #FB7185;
-        color: #FDA4AF;
-    }
-    .rc-badge-med {
-        background: rgba(245, 158, 11, 0.16);
-        border: 1px solid #F59E0B;
-        color: #FCD34D;
-    }
-    .rc-badge-low {
-        background: rgba(16, 185, 129, 0.16);
-        border: 1px solid #34D399;
-        color: #6EE7B7;
+    .rc-badge-crit { background: rgba(225, 29, 72, 0.24); border: 1px solid #FB7185; color: #FDA4AF; }
+    .rc-badge-med { background: rgba(245, 158, 11, 0.16); border: 1px solid #F59E0B; color: #FCD34D; }
+    .rc-badge-low { background: rgba(16, 185, 129, 0.16); border: 1px solid #34D399; color: #6EE7B7; }
+    .rc-meta-pill {
+        display: inline-block;
+        margin-top: 6px;
+        margin-right: 6px;
+        padding: 2px 8px;
+        border-radius: 7px;
+        font-size: 11px;
+        color: #E2CECA;
+        background: rgba(255, 245, 245, 0.06);
+        border: 1px solid rgba(251, 113, 133, 0.22);
     }
 
     /* Streamlit Input & Button Upgrades */
@@ -481,6 +476,7 @@ st.markdown(
         border: 1px solid rgba(251, 113, 133, 0.28) !important;
         border-radius: 14px !important;
         color: #FFF5F5 !important;
+        overscroll-behavior: contain !important;
     }
     .stButton > button {
         border-radius: 12px !important;
@@ -503,32 +499,18 @@ st.markdown(
         border-radius: 14px;
         padding: 14px 16px;
     }
+    [data-testid="stDataFrame"] {
+        overscroll-behavior: contain !important;
+    }
 
     @media (max-width: 768px) {
-        .hero-card {
-            flex-direction: column-reverse;
-            align-items: flex-start;
-            padding: 18px;
-            gap: 14px;
-        }
-        .hero-orbit-wrap {
-            flex: 0 0 104px;
-            width: 104px;
-            height: 104px;
-            align-self: center;
-        }
-        .hero-photo {
-            width: 88px;
-            height: 88px;
-        }
-        .rc-strip, .rc-pillar-grid {
-            grid-template-columns: 1fr;
-        }
+        .hero-card { flex-direction: column-reverse; align-items: flex-start; padding: 18px; gap: 14px; }
+        .hero-orbit-wrap { flex: 0 0 104px; width: 104px; height: 104px; align-self: center; }
+        .hero-photo { width: 88px; height: 88px; }
+        .rc-strip { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
-        .hero-orbit-ring, .rc-status-dot, .rc-scan-ring, .rc-scan-sweep {
-            animation: none !important;
-        }
+        .hero-orbit-ring, .rc-status-dot, .rc-scan-ring, .rc-scan-sweep { animation: none !important; }
     }
     </style>
     """,
@@ -634,26 +616,11 @@ def estimate_sop_signals(text: str) -> dict:
     words = len(re.findall(r"\b\w+\b", text))
     risk_hits = sum(
         kw in lowered
-        for kw in [
-            "rough notebook",
-            "chalk mark",
-            "no pest control",
-            "open to all",
-            "without sign-in",
-            "manually",
-        ]
+        for kw in ["rough notebook", "chalk mark", "no pest control", "open to all", "without sign-in", "manually"]
     )
     control_hits = sum(
         kw in lowered
-        for kw in [
-            "alcoa+",
-            "21 cfr part 11",
-            "audit trail",
-            "quarantine cage",
-            "biometric",
-            "calibrated",
-            "24x7",
-        ]
+        for kw in ["alcoa+", "21 cfr part 11", "audit trail", "quarantine cage", "biometric", "calibrated", "24x7"]
     )
     if risk_hits >= 2:
         signal = "HIGH RISK CUES"
@@ -662,6 +629,23 @@ def estimate_sop_signals(text: str) -> dict:
     else:
         signal = "REVIEW REQUIRED"
     return {"words": words, "signal": signal}
+
+
+def sla_and_owner(rpn: int, clause_ref: str) -> tuple[str, str]:
+    ref_l = clause_ref.lower()
+    if any(k in ref_l for k in ["quarantine", "storage", "warehouse", "temp"]):
+        owner = "Warehouse & QA Lead"
+    elif any(k in ref_l for k in ["calibrat", "equipment", "sensor"]):
+        owner = "Engineering & QA"
+    elif any(k in ref_l for k in ["doc", "alcoa", "record", "log"]):
+        owner = "QMS / CSV Officer"
+    else:
+        owner = "QA Compliance Head"
+    if rpn >= 200:
+        return "24h Containment", owner
+    if rpn >= 80:
+        return "7d CAPA", owner
+    return "30d Cycle", owner
 
 
 def render_scan_hud(model_name: str, sop_label: str) -> str:
@@ -682,28 +666,61 @@ def render_scan_hud(model_name: str, sop_label: str) -> str:
     )
 
 
-def render_pillar_meters(pillar_map: dict) -> None:
-    cards = []
-    for label, raw_score in pillar_map.items():
+def render_ranked_pillars(pillar_map: dict, target: int = 80) -> None:
+    ranked = sorted(pillar_map.items(), key=lambda item: int(item[1]))
+    rows = []
+    for label, raw_score in ranked:
         score = max(0, min(100, int(raw_score)))
+        delta = score - target
+        delta_html = (
+            f'<span class="rc-delta-pos">+{delta} vs target</span>'
+            if delta >= 0
+            else f'<span class="rc-delta-neg">{delta} vs target</span>'
+        )
         if score < 50:
-            tag_cls, tag_txt, fill_cls = "rc-tag-crit", "CRITICAL", "rc-fill-crit"
+            badge_cls, badge_txt, fill_cls = "rc-badge-crit", "HOLD", "rc-fill-crit"
         elif score < 80:
-            tag_cls, tag_txt, fill_cls = "rc-tag-warn", "MODERATE", "rc-fill-warn"
+            badge_cls, badge_txt, fill_cls = "rc-badge-med", "IMPROVE", "rc-fill-warn"
         else:
-            tag_cls, tag_txt, fill_cls = "rc-tag-ok", "READY", "rc-fill-ok"
-        cards.append(
-            f'<div class="rc-pillar-card">'
-            f'<div class="rc-pillar-top">'
+            badge_cls, badge_txt, fill_cls = "rc-badge-low", "PASS", "rc-fill-ok"
+        rows.append(
+            f'<div class="rc-pillar-row">'
+            f'<div class="rc-pillar-head">'
             f'<span class="rc-pillar-name">{label}</span>'
-            f'<span class="rc-pillar-meta">'
-            f'<span class="{tag_cls}">{tag_txt}</span>'
-            f'<span class="rc-pillar-score">{score}/100</span>'
-            f'</span></div>'
+            f'<span class="rc-pillar-stats">{delta_html}<strong>{score}/100</strong><span class="{badge_cls}">{badge_txt}</span></span>'
+            f'</div>'
             f'<div class="rc-track"><div class="{fill_cls}" style="width: {score}%;"></div></div>'
             f'</div>'
         )
-    st.markdown(f'<div class="rc-pillar-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="rc-pillar-list">{"".join(rows)}</div>', unsafe_allow_html=True)
+
+
+def build_rpn_bar_chart(rpn_rows: list) -> go.Figure:
+    top_rows = sorted(rpn_rows, key=lambda x: x["RPN"], reverse=True)[:6]
+    labels = [f"{r['Clause'][:24]} (#{i+1})" for i, r in enumerate(top_rows)]
+    values = [r["RPN"] for r in top_rows]
+    colors = ["#E11D48" if v >= 200 else ("#F59E0B" if v >= 80 else "#10B981") for v in values]
+    fig = go.Figure(
+        go.Bar(
+            x=values[::-1],
+            y=labels[::-1],
+            orientation="h",
+            marker=dict(color=colors[::-1], line=dict(width=0)),
+            text=values[::-1],
+            textposition="outside",
+        )
+    )
+    fig.update_layout(
+        title=dict(text="Top Risk Priority Numbers (S × O × D)", font=dict(color="#FDA4AF", size=14)),
+        paper_bgcolor="#140C10",
+        plot_bgcolor="#191216",
+        font=dict(color="#FFF5F5", size=11),
+        xaxis=dict(range=[0, max(values + [100]) * 1.18], gridcolor="#3F1D2B", fixedrange=True),
+        yaxis=dict(gridcolor="#2B141E", fixedrange=True),
+        margin=dict(l=12, r=42, t=42, b=20),
+        height=290,
+    )
+    return fig
 
 
 def run_compliance_scan(
@@ -746,92 +763,10 @@ Evaluate against CDSCO Revised Schedule M (2023) requirements and ICH Q9 Quality
     return ComplianceReport.model_validate_json(response.text)
 
 
-def build_score_gauge(score: int) -> go.Figure:
-    bar_color = "#34D399" if score >= 80 else ("#F59E0B" if score >= 55 else "#FB7185")
-    fig = go.Figure(
-        go.Indicator(
-            mode="gauge+number",
-            value=score,
-            number={"suffix": "%", "font": {"color": "#FFF5F5", "size": 38}},
-            title={"text": "GMP Readiness Index", "font": {"color": "#FDA4AF", "size": 14}},
-            gauge={
-                "axis": {"range": [0, 100], "tickcolor": "#CBB5B0", "tickfont": {"color": "#CBB5B0"}},
-                "bar": {"color": bar_color, "thickness": 0.32},
-                "bgcolor": "#191216",
-                "borderwidth": 1,
-                "bordercolor": "#3F1D2B",
-                "steps": [
-                    {"range": [0, 55], "color": "rgba(225, 29, 72, 0.22)"},
-                    {"range": [55, 80], "color": "rgba(245, 158, 11, 0.18)"},
-                    {"range": [80, 100], "color": "rgba(16, 185, 129, 0.18)"},
-                ],
-            },
-        )
-    )
-    fig.update_layout(
-        paper_bgcolor="#140C10",
-        font={"color": "#FFF5F5"},
-        margin=dict(l=24, r=24, t=42, b=18),
-        height=310,
-    )
-    return fig
-
-
-def build_radar_chart(scores: PillarScores) -> go.Figure:
-    categories = [
-        "QMS & ICH Q9",
-        "Premises",
-        "Warehouse",
-        "Equipment",
-        "ALCOA+",
-        "Personnel & IPM",
-    ]
-    values = [
-        scores.quality_management_qrm,
-        scores.premises_contamination_control,
-        scores.storage_warehouse_controls,
-        scores.equipment_calibration,
-        scores.documentation_data_integrity,
-        scores.personnel_hygiene_pest_control,
-    ]
-    fig = go.Figure()
-    fig.add_trace(
-        go.Scatterpolar(
-            r=values + [values[0]],
-            theta=categories + [categories[0]],
-            fill="toself",
-            fillcolor="rgba(251, 113, 133, 0.28)",
-            line=dict(color="#FB7185", width=2.8),
-            marker=dict(size=6, color="#FDA4AF"),
-            name="Audit Score",
-        )
-    )
-    fig.update_layout(
-        polar=dict(
-            bgcolor="#191216",
-            radialaxis=dict(visible=True, range=[0, 100], gridcolor="#3F1D2B", tickfont=dict(color="#CBB5B0")),
-            angularaxis=dict(gridcolor="#3F1D2B", tickfont=dict(color="#FFF5F5", size=11)),
-        ),
-        paper_bgcolor="#140C10",
-        font=dict(color="#FFF5F5"),
-        showlegend=False,
-        margin=dict(l=42, r=42, t=30, b=30),
-        height=310,
-    )
-    return fig
-
-
 def _pdf_safe_text(text: str) -> str:
     replacements = {
-        "—": "-",
-        "–": "-",
-        "•": "*",
-        "≥": ">=",
-        "≤": "<=",
-        "“": '"',
-        "”": '"',
-        "’": "'",
-        "‘": "'",
+        "—": "-", "–": "-", "•": "*", "≥": ">=", "≤": "<=",
+        "“": '"', "”": '"', "’": "'", "‘": "'",
     }
     cleaned = text or ""
     for src, dst in replacements.items():
@@ -839,12 +774,7 @@ def _pdf_safe_text(text: str) -> str:
     return cleaned.encode("latin-1", errors="replace").decode("latin-1")
 
 
-def build_pdf_report(
-    report: ComplianceReport,
-    facility_name: str,
-    sop_no: str,
-    scope: str,
-) -> bytes:
+def build_pdf_report(report: ComplianceReport, facility_name: str, sop_no: str, scope: str) -> bytes:
     pdf = FPDF()
     pdf.set_auto_page_break(auto=True, margin=15)
     pdf.add_page()
@@ -864,9 +794,7 @@ def build_pdf_report(
 
     write_block(
         f"Overall Compliance Score: {report.overall_compliance_score}/100 ({report.risk_classification})",
-        line_h=7,
-        bold=True,
-        size=12,
+        line_h=7, bold=True, size=12,
     )
     write_block(report.executive_summary, line_h=6, size=10)
     pdf.ln(3)
@@ -874,11 +802,10 @@ def build_pdf_report(
     write_block("GMP Gap Findings & ICH Q9 RPN Assessment", line_h=7, bold=True, size=12)
     for idx, gap in enumerate(report.findings, start=1):
         rpn = gap.severity * gap.occurrence * gap.detection
+        sla, owner = sla_and_owner(rpn, gap.clause_ref)
         write_block(
-            f"{idx}. [{gap.clause_ref}] RPN={rpn} (S:{gap.severity} x O:{gap.occurrence} x D:{gap.detection})",
-            line_h=6,
-            bold=True,
-            size=10,
+            f"{idx}. [{gap.clause_ref}] RPN={rpn} ({sla} | {owner})",
+            line_h=6, bold=True, size=10,
         )
         write_block(f"Gap: {gap.observation}", line_h=5.5, size=10)
         write_block(f"CAPA: {gap.capa_recommendation}", line_h=5.5, size=10)
@@ -893,26 +820,16 @@ if "sop_text" not in st.session_state:
 if "last_report" not in st.session_state:
     st.session_state.last_report = None
 
-# --- Sidebar: Advanced Audit Configuration ---
+# --- Sidebar ---
 with st.sidebar:
     st.subheader("⚙️ Audit Control Panel")
-    api_key_override = st.text_input(
-        "🔑 Gemini API Key (Optional override)",
-        type="password",
-        placeholder="Paste Gemini API key if not in secrets",
-    )
+    api_key_override = st.text_input("🔑 Gemini API Key (Optional override)", type="password")
     selected_model = st.selectbox("🤖 Gemini Model", MODEL_OPTIONS, index=0)
-    facility_name = st.text_input(
-        "🏭 Facility Name",
-        value="Apex Pharma Formulations (Unit-II)",
-    )
-    sop_no = st.text_input(
-        "📄 Document / SOP No.",
-        value="SOP-WH-01 (Warehouse Storage)",
-    )
+    facility_name = st.text_input("🏭 Facility Name", value="Apex Pharma Formulations (Unit-II)")
+    sop_no = st.text_input("📄 Document / SOP No.", value="SOP-WH-01 (Warehouse Storage)")
     scope = st.selectbox("📋 Schedule M Scope", SCOPE_OPTIONS, index=0)
 
-# --- Top Futuristic HUD Bar ---
+# --- Top HUD Bar ---
 st.markdown(
     f'<div class="rc-hud-bar">'
     f'<div><span class="rc-status-dot"></span><strong>REGICOMP // COMMAND CENTER</strong> • CDSCO REVISED SCHEDULE M (2023)</div>'
@@ -921,32 +838,23 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- Main Hero Card with Orbital Badge ---
+# --- Hero Card ---
 hero_img_uri = load_hero_image_data_uri("images_1.jpg")
 hero_photo_html = (
-    f'<div class="hero-orbit-wrap">'
-    f'<div class="hero-orbit-ring"></div>'
-    f'<div class="hero-photo"><img src="{hero_img_uri}" alt="RegiComp Audit Emblem" /></div>'
-    f'</div>'
-    if hero_img_uri
-    else ""
+    f'<div class="hero-orbit-wrap"><div class="hero-orbit-ring"></div>'
+    f'<div class="hero-photo"><img src="{hero_img_uri}" alt="RegiComp Audit Emblem" /></div></div>'
+    if hero_img_uri else ""
 )
-
 st.markdown(
-    f'<div class="hero-card">'
-    f'<div class="hero-corner-tl"></div>'
-    f'<div class="hero-corner-br"></div>'
-    f'<div class="hero-copy">'
-    f'<div class="hero-pill">AUTONOMOUS GMP INTELLIGENCE • ICH Q9 &amp; ALCOA+</div>'
+    f'<div class="hero-card"><div class="hero-corner-tl"></div><div class="hero-corner-br"></div>'
+    f'<div class="hero-copy"><div class="hero-pill">AUTONOMOUS GMP INTELLIGENCE • ICH Q9 &amp; ALCOA+</div>'
     f'<h1 class="hero-title">RegiComp — Pharmaceutical Compliance Suite</h1>'
-    f'<p class="hero-sub">AI-driven Schedule M gap detection, RPN risk telemetry, 6-pillar radar analytics &amp; boardroom-ready PDF/CSV audit exports.</p>'
-    f'</div>'
-    f'{hero_photo_html}'
-    f'</div>',
+    f'<p class="hero-sub">Actionable Schedule M gap triage, ranked pillar deficits, RPN SLA queues &amp; boardroom exports.</p></div>'
+    f'{hero_photo_html}</div>',
     unsafe_allow_html=True,
 )
 
-# --- Live Telemetry Strip ---
+# --- Telemetry Strip ---
 signals = estimate_sop_signals(st.session_state.sop_text)
 st.markdown(
     f'<div class="rc-strip">'
@@ -958,7 +866,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- Inline 1-Click Demo Switcher ---
+# --- Presets ---
 st.markdown('<div class="rc-section-head">⚡ Quick Simulation Presets</div>', unsafe_allow_html=True)
 d1, d2, d3 = st.columns(3)
 with d1:
@@ -977,7 +885,7 @@ with d3:
         st.session_state.last_report = None
         st.rerun()
 
-# --- Input Console ---
+# --- Ingestion ---
 st.markdown('<div class="rc-section-head">📡 SOP Ingestion Console</div>', unsafe_allow_html=True)
 uploaded_pdf = st.file_uploader("Upload SOP / BMR / Checklist (PDF)", type=["pdf"])
 if uploaded_pdf is not None:
@@ -991,11 +899,7 @@ if uploaded_pdf is not None:
     except Exception as exc:
         st.error(f"PDF read error: {exc}")
 
-sop_text_input = st.text_area(
-    "Active SOP / Document Payload",
-    key="sop_text",
-    height=175,
-)
+sop_text_input = st.text_area("Active SOP / Document Payload", key="sop_text", height=175)
 
 if st.button("🚀 INITIATE AI COMPLIANCE SCAN", type="primary", use_container_width=True):
     resolved_key = get_api_key(api_key_override)
@@ -1008,118 +912,93 @@ if st.button("🚀 INITIATE AI COMPLIANCE SCAN", type="primary", use_container_w
         status_slot.markdown(render_scan_hud(selected_model, sop_no), unsafe_allow_html=True)
         try:
             st.session_state.last_report = run_compliance_scan(
-                api_key=resolved_key,
-                model_name=selected_model,
-                facility_name=facility_name,
-                sop_no=sop_no,
-                scope=scope,
-                document_text=sop_text_input,
+                api_key=resolved_key, model_name=selected_model, facility_name=facility_name,
+                sop_no=sop_no, scope=scope, document_text=sop_text_input,
             )
         except Exception as exc:
             st.error(f"Error aaya: {exc}")
         finally:
             status_slot.empty()
 
-# --- Audit Results Console ---
+# --- Audit Results ---
 report: ComplianceReport | None = st.session_state.last_report
 if report is not None:
     rpn_rows = []
     for f in report.findings:
         rpn = f.severity * f.occurrence * f.detection
         tier = "Critical" if rpn >= 200 else ("Moderate" if rpn >= 80 else "Low")
-        rpn_rows.append(
-            {
-                "Tier": tier,
-                "Clause": f.clause_ref,
-                "Gap Observation": f.observation,
-                "S": f.severity,
-                "O": f.occurrence,
-                "D": f.detection,
-                "RPN": rpn,
-                "CAPA Recommendation": f.capa_recommendation,
-            }
-        )
+        sla, owner = sla_and_owner(rpn, f.clause_ref)
+        rpn_rows.append({
+            "Tier": tier, "SLA": sla, "Owner": owner, "Clause": f.clause_ref,
+            "Gap Observation": f.observation, "S": f.severity, "O": f.occurrence, "D": f.detection,
+            "RPN": rpn, "CAPA Recommendation": f.capa_recommendation,
+        })
 
     df_gaps = pd.DataFrame(rpn_rows) if rpn_rows else pd.DataFrame()
-    max_rpn = max((row["RPN"] for row in rpn_rows), default=0)
+    max_rpn = max((r["RPN"] for r in rpn_rows), default=0)
+    crit_count = sum(1 for r in rpn_rows if r["RPN"] >= 200)
 
-    st.markdown('<div class="rc-section-head">🛡️ Live Audit Telemetry</div>', unsafe_allow_html=True)
-    m1, m2, m3, m4 = st.columns(4)
-    with m1:
-        st.metric("Compliance Score", f"{report.overall_compliance_score}%")
-    with m2:
-        st.metric("Risk Classification", report.risk_classification)
-    with m3:
-        st.metric("Peak ICH Q9 RPN", str(max_rpn))
-    with m4:
-        st.metric("Open GMP Gaps", str(len(report.findings)))
+    if report.overall_compliance_score < 55 or crit_count > 0:
+        v_cls, v_title, v_msg = "", "DISPOSITION: HOLD / NON-COMPLIANT", "Quarantine & CAPA closure required before GMP release or CDSCO inspection sign-off."
+    elif report.overall_compliance_score < 80:
+        v_cls, v_title, v_msg = "warn", "DISPOSITION: CONDITIONAL READINESS", "Core controls exist, but moderate gaps need scheduled CAPA before audit."
+    else:
+        v_cls, v_title, v_msg = "ok", "DISPOSITION: AUDIT READY", "SOP aligns with Revised Schedule M target controls; maintain periodic monitoring."
 
-    tab_overview, tab_matrix, tab_cards = st.tabs(
-        ["📊 Command Overview", "📋 CAPA Matrix", "🔎 Clause Cards"]
+    st.markdown(
+        f'<div class="rc-verdict {v_cls}"><div class="rc-verdict-title">{v_title}</div>'
+        f'<div class="rc-verdict-sub">{v_msg}</div></div>',
+        unsafe_allow_html=True,
     )
 
-    with tab_overview:
-        st.markdown('<div class="rc-panel">', unsafe_allow_html=True)
-        st.subheader("Executive Audit Summary")
-        st.write(report.executive_summary)
-        st.markdown("</div>", unsafe_allow_html=True)
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Compliance Score", f"{report.overall_compliance_score}%")
+    m2.metric("Risk Level", report.risk_classification)
+    m3.metric("Peak RPN", str(max_rpn))
+    m4.metric("24h Holds", str(crit_count))
 
-        g_col, r_col = st.columns(2)
-        with g_col:
-            st.plotly_chart(build_score_gauge(report.overall_compliance_score), use_container_width=True)
-        with r_col:
-            st.plotly_chart(build_radar_chart(report.pillar_scores), use_container_width=True)
+    tab_triage, tab_matrix, tab_queue = st.tabs(["🎯 Gap Triage", "📋 CAPA Matrix", "⏱️ Action Queue"])
 
-        st.markdown('<div class="rc-section-head">🧬 6-Pillar Telemetry Bars</div>', unsafe_allow_html=True)
-        pillar_map = {
+    with tab_triage:
+        st.markdown('<div class="rc-panel"><strong>Executive Summary</strong><p style="margin:6px 0 0;color:#E2CECA;">' + report.executive_summary + "</p></div>", unsafe_allow_html=True)
+        if rpn_rows:
+            st.plotly_chart(build_rpn_bar_chart(rpn_rows), use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
+        st.markdown('<div class="rc-section-head">📉 Lowest Pillars First (vs 80% GMP Target)</div>', unsafe_allow_html=True)
+        render_ranked_pillars({
             "QMS & ICH Q9": report.pillar_scores.quality_management_qrm,
             "Premises & Contamination": report.pillar_scores.premises_contamination_control,
             "Storage & Warehouse": report.pillar_scores.storage_warehouse_controls,
             "Equipment & Calibration": report.pillar_scores.equipment_calibration,
             "Documentation (ALCOA+)": report.pillar_scores.documentation_data_integrity,
             "Personnel & IPM": report.pillar_scores.personnel_hygiene_pest_control,
-        }
-        render_pillar_meters(pillar_map)
+        })
 
     with tab_matrix:
         if not df_gaps.empty:
-            tier_filter = st.multiselect(
-                "Filter by RPN Tier",
-                options=["Critical", "Moderate", "Low"],
-                default=["Critical", "Moderate", "Low"],
-            )
+            tier_filter = st.multiselect("Filter by Tier", ["Critical", "Moderate", "Low"], default=["Critical", "Moderate", "Low"])
             filtered_df = df_gaps[df_gaps["Tier"].isin(tier_filter)] if tier_filter else df_gaps
             st.dataframe(filtered_df, use_container_width=True, hide_index=True)
             st.download_button(
-                label="📊 Export CAPA Register (CSV)",
-                data=filtered_df.to_csv(index=False).encode("utf-8"),
-                file_name="RegiComp_CAPA_Register.csv",
-                mime="text/csv",
-                use_container_width=True,
+                "📊 Export CAPA Register (CSV)",
+                filtered_df.to_csv(index=False).encode("utf-8"),
+                "RegiComp_CAPA_Register.csv", "text/csv", use_container_width=True,
             )
         else:
             st.success("No GMP gaps identified.")
 
-    with tab_cards:
-        if report.findings:
-            for idx, gap in enumerate(report.findings, start=1):
-                rpn = gap.severity * gap.occurrence * gap.detection
-                if rpn >= 200:
-                    badge_cls, tier_txt = "rc-badge-crit", "CRITICAL RPN"
-                elif rpn >= 80:
-                    badge_cls, tier_txt = "rc-badge-med", "MODERATE RPN"
-                else:
-                    badge_cls, tier_txt = "rc-badge-low", "LOW RPN"
+    with tab_queue:
+        if rpn_rows:
+            for idx, item in enumerate(sorted(rpn_rows, key=lambda x: x["RPN"], reverse=True), start=1):
+                rpn = item["RPN"]
+                badge_cls, tier_txt = ("rc-badge-crit", "CRITICAL") if rpn >= 200 else (("rc-badge-med", "MODERATE") if rpn >= 80 else ("rc-badge-low", "LOW"))
                 st.markdown(
                     f'<div class="rc-finding-card">'
                     f'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
-                    f'<strong>#{idx} • {gap.clause_ref}</strong>'
-                    f'<span class="{badge_cls}">{tier_txt}: {rpn}</span>'
-                    f'</div>'
-                    f'<div style="font-size:12px;color:#CBB5B0;margin-top:4px;">S: {gap.severity} × O: {gap.occurrence} × D: {gap.detection}</div>'
-                    f'<p style="margin:8px 0 6px;color:#FFF5F5;"><strong>Gap:</strong> {gap.observation}</p>'
-                    f'<p style="margin:0;color:#FDA4AF;"><strong>CAPA:</strong> {gap.capa_recommendation}</p>'
-                    f'</div>',
+                    f'<strong>#{idx} • {item["Clause"]}</strong><span class="{badge_cls}">{tier_txt} • RPN {rpn}</span></div>'
+                    f'<div><span class="rc-meta-pill">SLA: {item["SLA"]}</span><span class="rc-meta-pill">Owner: {item["Owner"]}</span>'
+                    f'<span class="rc-meta-pill">S:{item["S"]} × O:{item["O"]} × D:{item["D"]}</span></div>'
+                    f'<p style="margin:8px 0 6px;color:#FFF5F5;"><strong>Gap:</strong> {item["Gap Observation"]}</p>'
+                    f'<p style="margin:0;color:#FDA4AF;"><strong>CAPA:</strong> {item["CAPA Recommendation"]}</p></div>',
                     unsafe_allow_html=True,
                 )
         else:
@@ -1127,9 +1006,6 @@ if report is not None:
 
     pdf_bytes = build_pdf_report(report, facility_name, sop_no, scope)
     st.download_button(
-        label="📄 Download Boardroom Audit Report (PDF)",
-        data=pdf_bytes,
-        file_name="RegiComp_Audit_Report.pdf",
-        mime="application/pdf",
-        use_container_width=True,
+        "📄 Download Boardroom Audit Report (PDF)",
+        pdf_bytes, "RegiComp_Audit_Report.pdf", "application/pdf", use_container_width=True,
     )

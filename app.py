@@ -22,7 +22,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# --- Futuristic Cyber-Pharma Command Center Theme (Smooth Scroll + PTR Guard) ---
+# --- Futuristic Cyber-Pharma Command Center Theme (Toolbar Preserved + Clearance) ---
 st.markdown(
     """
     <style>
@@ -59,13 +59,15 @@ st.markdown(
         background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
         color: #FFF5F5;
     }
-    .block-container {
-        padding-top: 2.6rem;
-        padding-bottom: 3rem;
-        max-width: 1180px;
-    }
     header[data-testid="stHeader"] {
-        background: rgba(9, 6, 8, 0.85);
+        background: rgba(9, 6, 8, 0.88) !important;
+        backdrop-filter: blur(6px);
+        height: 3.3rem !important;
+    }
+    .block-container {
+        padding-top: 4.1rem !important;
+        padding-bottom: 3rem !important;
+        max-width: 1180px;
     }
 
     /* Top HUD Telemetry Bar */
@@ -76,6 +78,7 @@ st.markdown(
         justify-content: space-between;
         gap: 10px;
         padding: 9px 16px;
+        margin-top: 4px;
         margin-bottom: 14px;
         border-radius: 12px;
         background: rgba(20, 12, 16, 0.9);
@@ -504,6 +507,12 @@ st.markdown(
     }
 
     @media (max-width: 768px) {
+        header[data-testid="stHeader"] {
+            height: 3.6rem !important;
+        }
+        .block-container {
+            padding-top: 4.65rem !important;
+        }
         .hero-card { flex-direction: column-reverse; align-items: flex-start; padding: 18px; gap: 14px; }
         .hero-orbit-wrap { flex: 0 0 104px; width: 104px; height: 104px; align-self: center; }
         .hero-photo { width: 88px; height: 88px; }

@@ -58,20 +58,20 @@ st.markdown(
         margin-bottom: 10px;
     }
     .hero-photo {
-        flex: 0 0 72px;
-        width: 72px;
-        height: 72px;
+        flex: 0 0 96px;
+        width: 96px;
+        height: 96px;
         border-radius: 999px;
         overflow: hidden;
         border: 1.5px solid #FB7185;
         background: #120B0E;
-        box-shadow: 0 0 14px rgba(251, 113, 133, 0.25);
-        padding: 4px;
+        box-shadow: 0 0 16px rgba(251, 113, 133, 0.28);
+        padding: 0;
     }
     .hero-photo img {
         width: 100%;
         height: 100%;
-        object-fit: contain;
+        object-fit: cover;
         border-radius: 999px;
         display: block;
     }
@@ -81,13 +81,13 @@ st.markdown(
             gap: 12px;
         }
         .hero-copy {
-            flex: 1 1 180px;
+            flex: 1 1 170px;
         }
         .hero-photo {
-            flex: 0 0 60px;
-            width: 60px;
-            height: 60px;
-            padding: 3px;
+            flex: 0 0 80px;
+            width: 80px;
+            height: 80px;
+            padding: 0;
         }
     }
     .metric-card {

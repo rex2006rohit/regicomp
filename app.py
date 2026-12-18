@@ -1,6 +1,8 @@
+import base64
 import io
 import os
 from datetime import datetime
+from pathlib import Path
 from typing import List
 
 import pandas as pd
@@ -28,11 +30,20 @@ st.markdown(
         color: #FFF5F5;
     }
     .hero-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
         background: linear-gradient(135deg, #191216 0%, #241119 100%);
         border: 1px solid #3F1D2B;
         border-radius: 16px;
         padding: 20px 24px;
         margin-bottom: 18px;
+    }
+    .hero-copy {
+        flex: 1 1 260px;
+        min-width: 0;
     }
     .hero-pill {
         display: inline-block;
@@ -45,6 +56,29 @@ st.markdown(
         padding: 4px 12px;
         border-radius: 999px;
         margin-bottom: 10px;
+    }
+    .hero-photo {
+        flex: 0 0 112px;
+        width: 112px;
+        height: 112px;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid #FB7185;
+        background: #120B0E;
+        box-shadow: 0 0 18px rgba(251, 113, 133, 0.22);
+    }
+    .hero-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    @media (max-width: 640px) {
+        .hero-photo {
+            width: 100%;
+            flex: 1 1 100%;
+            height: 140px;
+        }
     }
     .metric-card {
         background: #191216;
@@ -121,6 +155,17 @@ MODEL_OPTIONS = [
     "gemini-2.5-flash",
     "gemini-2.5-pro",
 ]
+
+
+@st.cache_data
+def load_hero_image_data_uri(filename: str = "images_1.jpg") -> str | None:
+    img_path = Path(__file__).resolve().parent / filename
+    if not img_path.exists():
+        return None
+    ext = img_path.suffix.lower()
+    mime = "image/png" if ext == ".png" else "image/jpeg"
+    encoded = base64.b64encode(img_path.read_bytes()).decode("utf-8")
+    return f"data:{mime};base64,{encoded}"
 
 
 def get_api_key(override_key: str) -> str:
@@ -313,14 +358,24 @@ with st.sidebar:
         st.session_state.last_report = None
 
 # --- Main Hero Header ---
+hero_img_uri = load_hero_image_data_uri("images_1.jpg")
+hero_photo_html = (
+    f'<div class="hero-photo"><img src="{hero_img_uri}" alt="RegiComp Compliance Visual" /></div>'
+    if hero_img_uri
+    else ""
+)
+
 st.markdown(
-    """
+    f"""
     <div class="hero-card">
-        <div class="hero-pill">LIVE REGULATORY ENGINE • REVISED SCHEDULE M (2023) &amp; ICH Q9</div>
-        <h2 style="margin:0;color:#FFF5F5;">RegiComp — Pharmaceutical Compliance Suite</h2>
-        <p style="margin:8px 0 0;color:#E2CECA;font-size:14px;">
-            Autonomous GMP Gap Detection, ICH Q9 RPN Risk Engine, 6-Pillar Radar Analytics &amp; Boardroom Audit Reporting
-        </p>
+        <div class="hero-copy">
+            <div class="hero-pill">LIVE REGULATORY ENGINE • REVISED SCHEDULE M (2023) &amp; ICH Q9</div>
+            <h2 style="margin:0;color:#FFF5F5;">RegiComp — Pharmaceutical Compliance Suite</h2>
+            <p style="margin:8px 0 0;color:#E2CECA;font-size:14px;">
+                Autonomous GMP Gap Detection, ICH Q9 RPN Risk Engine, 6-Pillar Radar Analytics &amp; Boardroom Audit Reporting
+            </p>
+        </div>
+        {hero_photo_html}
     </div>
     """,
     unsafe_allow_html=True,

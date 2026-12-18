@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import List
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
@@ -69,6 +70,8 @@ LANGUAGES = {
         "scan_error": "Scan error",
         "no_gaps": "No GMP gaps identified.",
         "download_pdf": "📄 Download Boardroom Audit Report (PDF)",
+        "download_summary_md": "📝 Download Final Summary Report (Markdown)",
+        "summary_head": "📌 Final Summary Report",
         "inspector_head": "🕵️ AI CDSCO Inspector (Live Q&A)",
         "inspector_sub": "Ask questions on Revised Schedule M (2023), ICH Q9, ALCOA+, or your active audit report.",
         "inspector_placeholder": "Ask the CDSCO Inspector (e.g., How should rejected materials be segregated?)",
@@ -123,6 +126,8 @@ LANGUAGES = {
         "scan_error": "स्कैन त्रुटि",
         "no_gaps": "कोई GMP कमी नहीं मिली।",
         "download_pdf": "📄 बोर्डरूम ऑडिट रिपोर्ट डाउनलोड करें (PDF)",
+        "download_summary_md": "📝 अंतिम सारांश रिपोर्ट डाउनलोड करें (Markdown)",
+        "summary_head": "📌 अंतिम सारांश रिपोर्ट",
         "inspector_head": "🕵️ AI CDSCO इंस्पेक्टर (लाइव प्रश्नोत्तरी)",
         "inspector_sub": "संशोधित शेड्यूल M (2023), ICH Q9, ALCOA+ या अपनी वर्तमान ऑडिट रिपोर्ट के बारे में पूछें।",
         "inspector_placeholder": "CDSCO इंस्पेक्टर से पूछें (जैसे: अस्वीकृत सामग्री को कैसे अलग रखें?)",
@@ -177,6 +182,8 @@ LANGUAGES = {
         "scan_error": "स्कॅन त्रुटी",
         "no_gaps": "कोणतीही GMP त्रुटी आढळली नाही.",
         "download_pdf": "📄 बोर्डरूम ऑडिट अहवाल डाउनलोड करा (PDF)",
+        "download_summary_md": "📝 अंतिम सारांश अहवाल डाउनलोड करा (Markdown)",
+        "summary_head": "📌 अंतिम सारांश अहवाल",
         "inspector_head": "🕵️ AI CDSCO निरीक्षक (थेट प्रश्नोत्तरी)",
         "inspector_sub": "सुधारित शेड्यूल M (2023), ICH Q9, ALCOA+ किंवा तुमच्या ऑडिट अहवालाबाबत विचारा.",
         "inspector_placeholder": "CDSCO निरीक्षकाला विचारा (उदा: नाकारलेली सामग्री वेगळी कशी ठेवावी?)",
@@ -280,6 +287,9 @@ st.markdown(
     .rc-verdict-title { font-size: 15px; font-weight: 800; letter-spacing: 0.05em; color: #FFF5F5; }
     .rc-verdict-sub { font-size: 13px; color: #E2CECA; margin-top: 5px; line-height: 1.45; }
     .rc-panel { background: linear-gradient(180deg, rgba(26, 16, 22, 0.9) 0%, rgba(18, 10, 14, 0.94) 100%); border: 1px solid rgba(251, 113, 133, 0.24); border-radius: 16px; padding: 16px 20px; margin-bottom: 14px; }
+    .rc-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; }
+    @media (max-width: 768px) { .rc-summary-grid { grid-template-columns: 1fr; } }
+    .rc-summary-box { background: rgba(16, 9, 13, 0.94); border: 1px solid rgba(251, 113, 133, 0.28); border-radius: 12px; padding: 12px 14px; }
     .rc-auth-card { max-width: 480px; margin: 24px auto 14px auto; padding: 22px 24px; border-radius: 18px; background: linear-gradient(135deg, rgba(28, 14, 21, 0.97) 0%, rgba(15, 8, 12, 0.99) 100%); border: 1px solid rgba(251, 113, 133, 0.45); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65); text-align: center; }
     .rc-scan-hud { position: relative; overflow: hidden; margin-top: 12px; margin-bottom: 14px; padding: 15px 18px; border-radius: 15px; background: linear-gradient(135deg, rgba(34, 13, 22, 0.96) 0%, rgba(16, 9, 13, 0.98) 100%); border: 1px solid rgba(251, 113, 133, 0.55); }
     .rc-scan-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -484,21 +494,31 @@ def render_auth_gate():
     render_language_selector("auth")
 
 
-def save_audit_record(authed_db, user_id: str, facility: str, doc_id: str, scope_val: str, report_obj: ComplianceReport, max_rpn: int) -> tuple[bool, str]:
+def save_audit_record(
+    authed_db,
+    user_id: str,
+    facility: str,
+    doc_id: str,
+    scope_val: str,
+    report_obj: ComplianceReport,
+    max_rpn: int,
+) -> tuple[bool, str]:
     try:
-        authed_db.table("audit_records").insert({
-            "user_id": user_id,
-            "facility_name": facility,
-            "document_id": doc_id,
-            "risk_level": report_obj.risk_classification,
-            "rpn_score": int(max_rpn),
-            "summary_json": {
-                "scope": scope_val,
-                "score": report_obj.overall_compliance_score,
-                "executive_summary": report_obj.executive_summary,
-                "report": report_obj.model_dump(),
-            },
-        }).execute()
+        authed_db.table("audit_records").insert(
+            {
+                "user_id": user_id,
+                "facility_name": facility,
+                "document_id": doc_id,
+                "risk_level": report_obj.risk_classification,
+                "rpn_score": int(max_rpn),
+                "summary_json": {
+                    "scope": scope_val,
+                    "score": report_obj.overall_compliance_score,
+                    "executive_summary": report_obj.executive_summary,
+                    "report": report_obj.model_dump(),
+                },
+            }
+        ).execute()
         return True, t("saved_toast")
     except Exception as exc:
         return False, str(exc)
@@ -506,7 +526,13 @@ def save_audit_record(authed_db, user_id: str, facility: str, doc_id: str, scope
 
 def load_my_audit_records(authed_db) -> list[dict]:
     try:
-        resp = authed_db.table("audit_records").select("id, facility_name, document_id, risk_level, rpn_score, summary_json, created_at").order("created_at", desc=True).limit(100).execute()
+        resp = (
+            authed_db.table("audit_records")
+            .select("id, facility_name, document_id, risk_level, rpn_score, summary_json, created_at")
+            .order("created_at", desc=True)
+            .limit(100)
+            .execute()
+        )
         return resp.data or []
     except Exception:
         return []
@@ -529,8 +555,14 @@ def extract_pdf_text(uploaded_file) -> str:
 def estimate_sop_signals(text: str) -> dict:
     lowered = text.lower()
     words = len(re.findall(r"\b\w+\b", text))
-    risk_hits = sum(kw in lowered for kw in ["rough notebook", "chalk mark", "no pest control", "open to all", "without sign-in", "manually"])
-    control_hits = sum(kw in lowered for kw in ["alcoa+", "21 cfr part 11", "audit trail", "quarantine cage", "biometric", "calibrated", "24x7"])
+    risk_hits = sum(
+        kw in lowered
+        for kw in ["rough notebook", "chalk mark", "no pest control", "open to all", "without sign-in", "manually"]
+    )
+    control_hits = sum(
+        kw in lowered
+        for kw in ["alcoa+", "21 cfr part 11", "audit trail", "quarantine cage", "biometric", "calibrated", "24x7"]
+    )
     if risk_hits >= 2:
         signal = "HIGH RISK CUES"
     elif control_hits >= 3:
@@ -574,7 +606,11 @@ def render_ranked_pillars(pillar_map: dict, target: int = 80) -> None:
     for label, raw_score in ranked:
         score = max(0, min(100, int(raw_score)))
         delta = score - target
-        delta_html = f'<span class="rc-delta-pos">+{delta} vs target</span>' if delta >= 0 else f'<span class="rc-delta-neg">{delta} vs target</span>'
+        delta_html = (
+            f'<span class="rc-delta-pos">+{delta} vs target</span>'
+            if delta >= 0
+            else f'<span class="rc-delta-neg">{delta} vs target</span>'
+        )
         if score < 50:
             badge_cls, badge_txt, fill_cls = "rc-badge-crit", "HOLD", "rc-fill-crit"
         elif score < 80:
@@ -594,17 +630,37 @@ def build_rpn_bar_chart(rpn_rows: list) -> go.Figure:
     labels = [f"{r['Clause'][:24]} (#{i+1})" for i, r in enumerate(top_rows)]
     values = [r["RPN"] for r in top_rows]
     colors = ["#E11D48" if v >= 200 else ("#F59E0B" if v >= 80 else "#10B981") for v in values]
-    fig = go.Figure(go.Bar(x=values[::-1], y=labels[::-1], orientation="h", marker=dict(color=colors[::-1], line=dict(width=0)), text=values[::-1], textposition="outside"))
+    fig = go.Figure(
+        go.Bar(
+            x=values[::-1],
+            y=labels[::-1],
+            orientation="h",
+            marker=dict(color=colors[::-1], line=dict(width=0)),
+            text=values[::-1],
+            textposition="outside",
+        )
+    )
     fig.update_layout(
         title=dict(text="Top Risk Priority Numbers (S × O × D)", font=dict(color="#FDA4AF", size=14)),
-        paper_bgcolor="#140C10", plot_bgcolor="#191216", font=dict(color="#FFF5F5", size=11),
+        paper_bgcolor="#140C10",
+        plot_bgcolor="#191216",
+        font=dict(color="#FFF5F5", size=11),
         xaxis=dict(range=[0, max(values + [100]) * 1.18], gridcolor="#3F1D2B", fixedrange=True),
-        yaxis=dict(gridcolor="#2B141E", fixedrange=True), margin=dict(l=12, r=42, t=42, b=20), height=290,
+        yaxis=dict(gridcolor="#2B141E", fixedrange=True),
+        margin=dict(l=12, r=42, t=42, b=20),
+        height=290,
     )
     return fig
 
 
-def run_compliance_scan(api_key: str, model_name: str, facility_name: str, sop_no: str, scope: str, document_text: str) -> ComplianceReport:
+def run_compliance_scan(
+    api_key: str,
+    model_name: str,
+    facility_name: str,
+    sop_no: str,
+    scope: str,
+    document_text: str,
+) -> ComplianceReport:
     client = genai.Client(api_key=api_key)
     prompt = f"""You are a senior CDSCO Revised Schedule M (2023) & ICH Q9 Pharmaceutical GMP Lead Auditor.
 Analyze the following SOP / BMR / Checklist document and produce a structured compliance audit report.
@@ -626,7 +682,11 @@ Evaluate against CDSCO Revised Schedule M (2023) requirements and ICH Q9 Quality
     response = client.models.generate_content(
         model=model_name,
         contents=prompt,
-        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=ComplianceReport, temperature=0.2),
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=ComplianceReport,
+            temperature=0.2,
+        ),
     )
     if response.parsed is not None:
         return response.parsed
@@ -675,8 +735,75 @@ User Query:
     return response.text or "No response generated."
 
 
+def build_summary_markdown(
+    report: ComplianceReport,
+    facility_name: str,
+    sop_no: str,
+    scope: str,
+    rpn_rows: list,
+) -> str:
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+    peak_rpn = max((r["RPN"] for r in rpn_rows), default=0)
+    crit_count = sum(1 for r in rpn_rows if r["RPN"] >= 200)
+    mod_count = sum(1 for r in rpn_rows if 80 <= r["RPN"] < 200)
+    low_count = sum(1 for r in rpn_rows if r["RPN"] < 80)
+
+    pillars_table = "\n".join(
+        [
+            f"| {name} | {score}/100 | {'PASS' if score >= 80 else ('IMPROVE' if score >= 50 else 'HOLD')} |"
+            for name, score in [
+                ("QMS & ICH Q9", report.pillar_scores.quality_management_qrm),
+                ("Premises & Contamination", report.pillar_scores.premises_contamination_control),
+                ("Storage & Warehouse", report.pillar_scores.storage_warehouse_controls),
+                ("Equipment & Calibration", report.pillar_scores.equipment_calibration),
+                ("Documentation (ALCOA+)", report.pillar_scores.documentation_data_integrity),
+                ("Personnel & IPM", report.pillar_scores.personnel_hygiene_pest_control),
+            ]
+        ]
+    )
+
+    top_actions = "\n".join(
+        [
+            f"- **{row['Clause']}** (RPN {row['RPN']} | {row['SLA']} | {row['Owner']}): {row['CAPA Recommendation']}"
+            for row in sorted(rpn_rows, key=lambda x: x["RPN"], reverse=True)[:5]
+        ]
+    ) or "- No critical CAPA items identified."
+
+    return f"""# RegiComp Final Summary Report
+
+- **Facility:** {facility_name}
+- **Document / SOP:** {sop_no}
+- **Scope:** {scope}
+- **Generated:** {timestamp}
+- **Compliance Score:** {report.overall_compliance_score}%
+- **Risk Classification:** {report.risk_classification}
+- **Peak RPN:** {peak_rpn} (Critical: {crit_count}, Moderate: {mod_count}, Low: {low_count})
+
+## Executive Summary
+{report.executive_summary}
+
+## Pillar Readiness Table
+| Regulatory Pillar | Score | Status |
+| --- | --- | --- |
+{pillars_table}
+
+## Immediate CAPA Priorities
+{top_actions}
+"""
+
+
 def _pdf_safe_text(text: str) -> str:
-    replacements = {"—": "-", "–": "-", "•": "*", "≥": ">=", "≤": "<=", "“": '"', "”": '"', "’": "'", "‘": "'"}
+    replacements = {
+        "—": "-",
+        "–": "-",
+        "•": "*",
+        "≥": ">=",
+        "≤": "<=",
+        "“": '"',
+        "”": '"',
+        "’": "'",
+        "‘": "'",
+    }
     cleaned = text or ""
     for src, dst in replacements.items():
         cleaned = cleaned.replace(src, dst)
@@ -708,9 +835,23 @@ def _build_pdf_charts(report: ComplianceReport, rpn_rows: list) -> tuple[bytes, 
     for sp in ["bottom", "left"]:
         ax.spines[sp].set_color("#4A2230")
     for bar, val in zip(bars, scores):
-        ax.text(val + 2, bar.get_y() + bar.get_height() / 2, f"{val}%", va="center", color="#FFF5F5", fontsize=8, fontweight="bold")
+        ax.text(
+            val + 2,
+            bar.get_y() + bar.get_height() / 2,
+            f"{val}%",
+            va="center",
+            color="#FFF5F5",
+            fontsize=8,
+            fontweight="bold",
+        )
     ax.set_title("Schedule M Pillar Readiness vs Target", color="#FDA4AF", fontsize=10, fontweight="bold", loc="left")
-    ax.legend(loc="lower right", facecolor="#120A0E", edgecolor="#4A2230", labelcolor="#FFF5F5", fontsize=7.5)
+    ax.legend(
+        loc="lower right",
+        facecolor="#120A0E",
+        edgecolor="#4A2230",
+        labelcolor="#FFF5F5",
+        fontsize=7.5,
+    )
     plt.tight_layout()
     buf_p = io.BytesIO()
     fig.savefig(buf_p, format="png", facecolor=fig.get_facecolor())
@@ -732,8 +873,22 @@ def _build_pdf_charts(report: ComplianceReport, rpn_rows: list) -> tuple[bytes, 
     for sp in ["bottom", "left"]:
         ax2.spines[sp].set_color("#4A2230")
     for bar, val in zip(bars2, r_vals):
-        ax2.text(val + max(r_vals + [10]) * 0.02, bar.get_y() + bar.get_height() / 2, f"{val}", va="center", color="#FFF5F5", fontsize=8, fontweight="bold")
-    ax2.set_title("Highest ICH Q9 Risk Priority Numbers (S x O x D)", color="#FDA4AF", fontsize=10, fontweight="bold", loc="left")
+        ax2.text(
+            val + max(r_vals + [10]) * 0.02,
+            bar.get_y() + bar.get_height() / 2,
+            f"{val}",
+            va="center",
+            color="#FFF5F5",
+            fontsize=8,
+            fontweight="bold",
+        )
+    ax2.set_title(
+        "Highest ICH Q9 Risk Priority Numbers (S x O x D)",
+        color="#FDA4AF",
+        fontsize=10,
+        fontweight="bold",
+        loc="left",
+    )
     plt.tight_layout()
     buf_r = io.BytesIO()
     fig2.savefig(buf_r, format="png", facecolor=fig2.get_facecolor())
@@ -761,10 +916,28 @@ def _draw_capa_flowchart(pdf: FPDF) -> None:
     ]
     xs = [0.2, 2.2, 4.2, 6.2, 8.2]
     for i, ((label, col), x) in enumerate(zip(steps, xs)):
-        ax.add_patch(FancyBboxPatch((x, 0.4), 1.55, 1.1, boxstyle="round,pad=0.08,rounding_size=0.18", facecolor=col, edgecolor="none"))
+        ax.add_patch(
+            FancyBboxPatch(
+                (x, 0.4),
+                1.55,
+                1.1,
+                boxstyle="round,pad=0.08,rounding_size=0.18",
+                facecolor=col,
+                edgecolor="none",
+            )
+        )
         ax.text(x + 0.775, 0.95, label, ha="center", va="center", color="#FFFFFF", fontsize=8, fontweight="bold")
         if i < len(steps) - 1:
-            ax.add_patch(FancyArrowPatch((x + 1.62, 0.95), (xs[i + 1] - 0.06, 0.95), arrowstyle="->", mutation_scale=12, color="#334155", lw=1.4))
+            ax.add_patch(
+                FancyArrowPatch(
+                    (x + 1.62, 0.95),
+                    (xs[i + 1] - 0.06, 0.95),
+                    arrowstyle="->",
+                    mutation_scale=12,
+                    color="#334155",
+                    lw=1.4,
+                )
+            )
 
     buf = io.BytesIO()
     fig.savefig(buf, format="png", bbox_inches="tight", pad_inches=0.04)
@@ -778,7 +951,16 @@ def build_pdf_report(report: ComplianceReport, facility_name: str, sop_no: str, 
     for g in report.findings:
         rpn = g.severity * g.occurrence * g.detection
         sla, owner = sla_and_owner(rpn, g.clause_ref)
-        rpn_rows.append({"Clause": g.clause_ref, "RPN": rpn, "SLA": sla, "Owner": owner, "Gap": g.observation, "CAPA": g.capa_recommendation})
+        rpn_rows.append(
+            {
+                "Clause": g.clause_ref,
+                "RPN": rpn,
+                "SLA": sla,
+                "Owner": owner,
+                "Gap": g.observation,
+                "CAPA": g.capa_recommendation,
+            }
+        )
 
     pdf = FPDF()
     pdf.set_auto_page_break(auto=True, margin=14)
@@ -793,7 +975,13 @@ def build_pdf_report(report: ComplianceReport, facility_name: str, sop_no: str, 
     pdf.set_x(14)
     pdf.set_font("Helvetica", "", 9.5)
     pdf.set_text_color(253, 164, 175)
-    pdf.cell(0, 6, f"Facility: {_pdf_safe_text(facility_name)}  |  SOP: {_pdf_safe_text(sop_no)}  |  {datetime.now().strftime('%Y-%m-%d %H:%M')}", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(
+        0,
+        6,
+        f"Facility: {_pdf_safe_text(facility_name)}  |  SOP: {_pdf_safe_text(sop_no)}  |  {datetime.now().strftime('%Y-%m-%d %H:%M')}",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
     pdf.set_y(44)
 
     peak_rpn = max((r["RPN"] for r in rpn_rows), default=0)
@@ -816,7 +1004,13 @@ def build_pdf_report(report: ComplianceReport, facility_name: str, sop_no: str, 
     pdf.cell(0, 7, "Executive Summary & Scope", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 9.5)
     pdf.set_text_color(30, 41, 59)
-    pdf.multi_cell(pdf.epw, 5.2, _pdf_safe_text(f"Scope: {scope}\n{report.executive_summary}"), new_x="LMARGIN", new_y="NEXT")
+    pdf.multi_cell(
+        pdf.epw,
+        5.2,
+        _pdf_safe_text(f"Scope: {scope}\n{report.executive_summary}"),
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
     pdf.ln(3)
 
     _draw_capa_flowchart(pdf)
@@ -916,14 +1110,15 @@ hero_img_uri = load_hero_image_data_uri("images_1.jpg")
 hero_photo_html = (
     f'<div class="hero-orbit-wrap"><div class="hero-orbit-ring"></div>'
     f'<div class="hero-photo"><img src="{hero_img_uri}" alt="RegiComp Audit Emblem" /></div></div>'
-    if hero_img_uri else ""
+    if hero_img_uri
+    else ""
 )
 st.markdown(
     f'<div class="hero-card"><div class="hero-corner-tl"></div><div class="hero-corner-br"></div>'
     f'<div class="hero-copy"><div class="hero-pill">AUTONOMOUS GMP INTELLIGENCE • ICH Q9 &amp; ALCOA+</div>'
     f'<h1 class="hero-title">RegiComp — Pharmaceutical Compliance Suite</h1>'
     f'<p class="hero-sub">{t("hero_sub")}</p></div>'
-    f'{hero_photo_html}</div>',
+    f"{hero_photo_html}</div>",
     unsafe_allow_html=True,
 )
 
@@ -934,7 +1129,7 @@ st.markdown(
     f'<div class="rc-chip"><div class="rc-chip-label">SOP / Doc</div><div class="rc-chip-val">{sop_no}</div></div>'
     f'<div class="rc-chip"><div class="rc-chip-label">Draft Size</div><div class="rc-chip-val">{signals["words"]} words</div></div>'
     f'<div class="rc-chip"><div class="rc-chip-label">Risk Cue</div><div class="rc-chip-val">{signals["signal"]}</div></div>'
-    f'</div>',
+    f"</div>",
     unsafe_allow_html=True,
 )
 
@@ -942,13 +1137,19 @@ st.markdown(f'<div class="rc-section-head">{t("presets_head")}</div>', unsafe_al
 d1, d2, d3 = st.columns(3)
 with d1:
     if st.button(t("preset_faulty"), width="stretch"):
-        st.session_state.sop_text = FAULTY_SOP; st.session_state.last_report = None; st.rerun()
+        st.session_state.sop_text = FAULTY_SOP
+        st.session_state.last_report = None
+        st.rerun()
 with d2:
     if st.button(t("preset_partial"), width="stretch"):
-        st.session_state.sop_text = PARTIAL_SOP; st.session_state.last_report = None; st.rerun()
+        st.session_state.sop_text = PARTIAL_SOP
+        st.session_state.last_report = None
+        st.rerun()
 with d3:
     if st.button(t("preset_compliant"), width="stretch"):
-        st.session_state.sop_text = COMPLIANT_SOP; st.session_state.last_report = None; st.rerun()
+        st.session_state.sop_text = COMPLIANT_SOP
+        st.session_state.last_report = None
+        st.rerun()
 
 st.markdown(f'<div class="rc-section-head">{t("ingestion_head")}</div>', unsafe_allow_html=True)
 uploaded_pdf = st.file_uploader(t("upload_label"), type=["pdf"])
@@ -975,11 +1176,26 @@ if st.button(t("scan_btn"), type="primary", width="stretch"):
         status_slot = st.empty()
         status_slot.markdown(render_scan_hud(selected_model, sop_no), unsafe_allow_html=True)
         try:
-            scanned = run_compliance_scan(api_key=resolved_key, model_name=selected_model, facility_name=facility_name, sop_no=sop_no, scope=scope, document_text=sop_text_input)
+            scanned = run_compliance_scan(
+                api_key=resolved_key,
+                model_name=selected_model,
+                facility_name=facility_name,
+                sop_no=sop_no,
+                scope=scope,
+                document_text=sop_text_input,
+            )
             st.session_state.last_report = scanned
             peak_rpn = max((g.severity * g.occurrence * g.detection for g in scanned.findings), default=0)
             if authed_db is not None:
-                ok, msg = save_audit_record(authed_db, current_user.id, facility_name, sop_no, scope, scanned, peak_rpn)
+                ok, msg = save_audit_record(
+                    authed_db,
+                    current_user.id,
+                    facility_name,
+                    sop_no,
+                    scope,
+                    scanned,
+                    peak_rpn,
+                )
                 if ok:
                     st.toast(t("saved_toast"))
                 else:
@@ -996,19 +1212,48 @@ if report is not None:
         rpn = f.severity * f.occurrence * f.detection
         tier = "Critical" if rpn >= 200 else ("Moderate" if rpn >= 80 else "Low")
         sla, owner = sla_and_owner(rpn, f.clause_ref)
-        rpn_rows.append({"Tier": tier, "SLA": sla, "Owner": owner, "Clause": f.clause_ref, "Gap Observation": f.observation, "S": f.severity, "O": f.occurrence, "D": f.detection, "RPN": rpn, "CAPA Recommendation": f.capa_recommendation})
+        rpn_rows.append(
+            {
+                "Tier": tier,
+                "SLA": sla,
+                "Owner": owner,
+                "Clause": f.clause_ref,
+                "Gap Observation": f.observation,
+                "S": f.severity,
+                "O": f.occurrence,
+                "D": f.detection,
+                "RPN": rpn,
+                "CAPA Recommendation": f.capa_recommendation,
+            }
+        )
     df_gaps = pd.DataFrame(rpn_rows) if rpn_rows else pd.DataFrame()
     max_rpn = max((r["RPN"] for r in rpn_rows), default=0)
     crit_count = sum(1 for r in rpn_rows if r["RPN"] >= 200)
 
     if report.overall_compliance_score < 55 or crit_count > 0:
-        v_cls, v_title, v_msg = "", "DISPOSITION: HOLD / NON-COMPLIANT", "Quarantine & CAPA closure required before GMP release or CDSCO inspection sign-off."
+        v_cls, v_title, v_msg = (
+            "",
+            "DISPOSITION: HOLD / NON-COMPLIANT",
+            "Quarantine & CAPA closure required before GMP release or CDSCO inspection sign-off.",
+        )
     elif report.overall_compliance_score < 80:
-        v_cls, v_title, v_msg = "warn", "DISPOSITION: CONDITIONAL READINESS", "Core controls exist, but moderate gaps need scheduled CAPA before audit."
+        v_cls, v_title, v_msg = (
+            "warn",
+            "DISPOSITION: CONDITIONAL READINESS",
+            "Core controls exist, but moderate gaps need scheduled CAPA before audit.",
+        )
     else:
-        v_cls, v_title, v_msg = "ok", "DISPOSITION: AUDIT READY", "SOP aligns with Revised Schedule M target controls; maintain periodic monitoring."
+        v_cls, v_title, v_msg = (
+            "ok",
+            "DISPOSITION: AUDIT READY",
+            "SOP aligns with Revised Schedule M target controls; maintain periodic monitoring.",
+        )
 
-    st.markdown(f'<div class="rc-verdict {v_cls}"><div class="rc-verdict-title">{v_title}</div><div class="rc-verdict-sub">{v_msg}</div></div>', unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="rc-verdict {v_cls}"><div class="rc-verdict-title">{v_title}</div>'
+        f'<div class="rc-verdict-sub">{v_msg}</div></div>',
+        unsafe_allow_html=True,
+    )
 
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Compliance Score", f"{report.overall_compliance_score}%")
@@ -1016,33 +1261,115 @@ if report is not None:
     m3.metric("Peak RPN", str(max_rpn))
     m4.metric("24h Holds", str(crit_count))
 
-    tab_triage, tab_matrix, tab_queue = st.tabs(["🎯 Gap Triage", "📋 CAPA Matrix", "⏱️ Action Queue"])
+    tab_triage, tab_matrix, tab_inspector, tab_queue, tab_summary = st.tabs(
+        [
+            "🎯 Gap Triage",
+            "📋 CAPA Matrix",
+            "🕵️ CDSCO Inspector",
+            "⏱️ Action Queue",
+            "📌 Final Summary",
+        ]
+    )
+
     with tab_triage:
-        st.markdown('<div class="rc-panel"><strong>Executive Summary</strong><p style="margin:6px 0 0;color:#E2CECA;">' + report.executive_summary + "</p></div>", unsafe_allow_html=True)
+        st.markdown(
+            '<div class="rc-panel"><strong>Executive Summary</strong><p style="margin:6px 0 0;color:#E2CECA;">'
+            + report.executive_summary
+            + "</p></div>",
+            unsafe_allow_html=True,
+        )
         if rpn_rows:
-            st.plotly_chart(build_rpn_bar_chart(rpn_rows), width="stretch", config={"displayModeBar": False, "scrollZoom": False})
+            st.plotly_chart(
+                build_rpn_bar_chart(rpn_rows),
+                width="stretch",
+                config={"displayModeBar": False, "scrollZoom": False},
+            )
         st.markdown('<div class="rc-section-head">📉 Lowest Pillars First (vs 80% GMP Target)</div>', unsafe_allow_html=True)
-        render_ranked_pillars({
-            "QMS & ICH Q9": report.pillar_scores.quality_management_qrm,
-            "Premises & Contamination": report.pillar_scores.premises_contamination_control,
-            "Storage & Warehouse": report.pillar_scores.storage_warehouse_controls,
-            "Equipment & Calibration": report.pillar_scores.equipment_calibration,
-            "Documentation (ALCOA+)": report.pillar_scores.documentation_data_integrity,
-            "Personnel & IPM": report.pillar_scores.personnel_hygiene_pest_control,
-        })
+        render_ranked_pillars(
+            {
+                "QMS & ICH Q9": report.pillar_scores.quality_management_qrm,
+                "Premises & Contamination": report.pillar_scores.premises_contamination_control,
+                "Storage & Warehouse": report.pillar_scores.storage_warehouse_controls,
+                "Equipment & Calibration": report.pillar_scores.equipment_calibration,
+                "Documentation (ALCOA+)": report.pillar_scores.documentation_data_integrity,
+                "Personnel & IPM": report.pillar_scores.personnel_hygiene_pest_control,
+            }
+        )
+
     with tab_matrix:
         if not df_gaps.empty:
-            tier_filter = st.multiselect("Filter by Tier", ["Critical", "Moderate", "Low"], default=["Critical", "Moderate", "Low"])
+            tier_filter = st.multiselect(
+                "Filter by Tier",
+                ["Critical", "Moderate", "Low"],
+                default=["Critical", "Moderate", "Low"],
+            )
             filtered_df = df_gaps[df_gaps["Tier"].isin(tier_filter)] if tier_filter else df_gaps
             st.dataframe(filtered_df, width="stretch", hide_index=True)
-            st.download_button("📊 Export CAPA Register (CSV)", filtered_df.to_csv(index=False).encode("utf-8"), "RegiComp_CAPA_Register.csv", "text/csv", width="stretch")
+            st.download_button(
+                "📊 Export CAPA Register (CSV)",
+                filtered_df.to_csv(index=False).encode("utf-8"),
+                "RegiComp_CAPA_Register.csv",
+                "text/csv",
+                width="stretch",
+            )
         else:
             st.success(t("no_gaps"))
+
+    with tab_inspector:
+        st.markdown(f'<div class="rc-section-head">{t("inspector_head")}</div>', unsafe_allow_html=True)
+        st.caption(t("inspector_sub"))
+        q1, q2, q3 = st.columns(3)
+        quick_q = None
+        with q1:
+            if st.button("🔒 Quarantine Cage Rules", width="stretch"):
+                quick_q = "What are the Revised Schedule M requirements for segregating rejected raw materials in a warehouse?"
+        with q2:
+            if st.button("📝 ALCOA+ Data Integrity", width="stretch"):
+                quick_q = "Why is noting warehouse temperature in a rough notebook a Schedule M / ALCOA+ violation?"
+        with q3:
+            if st.button("🧹 Clear Chat", width="stretch"):
+                st.session_state.inspector_chat = []
+                st.rerun()
+
+        for msg in st.session_state.inspector_chat:
+            with st.chat_message(msg["role"], avatar="🕵️" if msg["role"] == "assistant" else "👤"):
+                st.markdown(msg["content"])
+
+        user_query = st.chat_input(t("inspector_placeholder")) or quick_q
+        if user_query:
+            resolved_key = get_api_key(api_key_override)
+            if not resolved_key:
+                st.error(t("missing_gemini"))
+            else:
+                st.session_state.inspector_chat.append({"role": "user", "content": user_query})
+                with st.chat_message("user", avatar="👤"):
+                    st.markdown(user_query)
+                with st.chat_message("assistant", avatar="🕵️"):
+                    with st.spinner("Consulting Revised Schedule M guidelines..."):
+                        try:
+                            reply = ask_cdsco_inspector(
+                                api_key=resolved_key,
+                                model_name=selected_model,
+                                question=user_query,
+                                ui_lang=st.session_state.ui_lang,
+                                facility_name=facility_name,
+                                sop_no=sop_no,
+                                report_obj=report,
+                            )
+                        except Exception as exc:
+                            reply = f"Inspector error: {exc}"
+                        st.markdown(reply)
+                st.session_state.inspector_chat.append({"role": "assistant", "content": reply})
+
     with tab_queue:
         if rpn_rows:
             for idx, item in enumerate(sorted(rpn_rows, key=lambda x: x["RPN"], reverse=True), start=1):
                 rpn = item["RPN"]
-                badge_cls, tier_txt = ("rc-badge-crit", "CRITICAL") if rpn >= 200 else (("rc-badge-med", "MODERATE") if rpn >= 80 else ("rc-badge-low", "LOW"))
+                badge_cls, tier_txt = (
+                    ("rc-badge-crit", "CRITICAL")
+                    if rpn >= 200
+                    else (("rc-badge-med", "MODERATE") if rpn >= 80 else ("rc-badge-low", "LOW"))
+                )
                 st.markdown(
                     f'<div class="rc-finding-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
                     f'<strong>#{idx} • {item["Clause"]}</strong><span class="{badge_cls}">{tier_txt} • RPN {rpn}</span></div>'
@@ -1055,55 +1382,42 @@ if report is not None:
         else:
             st.success(t("no_gaps"))
 
-    pdf_bytes = build_pdf_report(report, facility_name, sop_no, scope)
-    st.download_button(t("download_pdf"), pdf_bytes, "RegiComp_Audit_Report.pdf", "application/pdf", width="stretch")
-
-# --- AI CDSCO Inspector (Live Q&A) ---
-st.markdown(f'<div class="rc-section-head">{t("inspector_head")}</div>', unsafe_allow_html=True)
-st.caption(t("inspector_sub"))
-
-q1, q2, q3 = st.columns(3)
-quick_q = None
-with q1:
-    if st.button("🔒 Quarantine Cage Rules", width="stretch"):
-        quick_q = "What are the Revised Schedule M requirements for segregating rejected raw materials in a warehouse?"
-with q2:
-    if st.button("📝 ALCOA+ Data Integrity", width="stretch"):
-        quick_q = "Why is noting warehouse temperature in a rough notebook a Schedule M / ALCOA+ violation?"
-with q3:
-    if st.button("🧹 Clear Chat", width="stretch"):
-        st.session_state.inspector_chat = []
-        st.rerun()
-
-for msg in st.session_state.inspector_chat:
-    with st.chat_message(msg["role"], avatar="🕵️" if msg["role"] == "assistant" else "👤"):
-        st.markdown(msg["content"])
-
-user_query = st.chat_input(t("inspector_placeholder")) or quick_q
-if user_query:
-    resolved_key = get_api_key(api_key_override)
-    if not resolved_key:
-        st.error(t("missing_gemini"))
-    else:
-        st.session_state.inspector_chat.append({"role": "user", "content": user_query})
-        with st.chat_message("user", avatar="👤"):
-            st.markdown(user_query)
-        with st.chat_message("assistant", avatar="🕵️"):
-            with st.spinner("Consulting Revised Schedule M guidelines..."):
-                try:
-                    reply = ask_cdsco_inspector(
-                        api_key=resolved_key,
-                        model_name=selected_model,
-                        question=user_query,
-                        ui_lang=st.session_state.ui_lang,
-                        facility_name=facility_name,
-                        sop_no=sop_no,
-                        report_obj=st.session_state.last_report,
-                    )
-                except Exception as exc:
-                    reply = f"Inspector error: {exc}"
-                st.markdown(reply)
-        st.session_state.inspector_chat.append({"role": "assistant", "content": reply})
+    with tab_summary:
+        st.markdown(f'<div class="rc-section-head">{t("summary_head")}</div>', unsafe_allow_html=True)
+        mod_count = sum(1 for r in rpn_rows if 80 <= r["RPN"] < 200)
+        low_count = sum(1 for r in rpn_rows if r["RPN"] < 80)
+        st.markdown(
+            f'<div class="rc-panel">'
+            f'<strong>{facility_name}</strong> • <span>{sop_no}</span>'
+            f'<div class="rc-summary-grid">'
+            f'<div class="rc-summary-box"><div class="rc-chip-label">Critical (24h)</div><div class="rc-chip-val">{crit_count}</div></div>'
+            f'<div class="rc-summary-box"><div class="rc-chip-label">Moderate (7d)</div><div class="rc-chip-val">{mod_count}</div></div>'
+            f'<div class="rc-summary-box"><div class="rc-chip-label">Low (30d)</div><div class="rc-chip-val">{low_count}</div></div>'
+            f"</div>"
+            f'<p style="margin:0;color:#E2CECA;">{report.executive_summary}</p>'
+            f"</div>",
+            unsafe_allow_html=True,
+        )
+        summary_md = build_summary_markdown(report, facility_name, sop_no, scope, rpn_rows)
+        st.markdown(summary_md)
+        pdf_bytes = build_pdf_report(report, facility_name, sop_no, scope)
+        dl1, dl2 = st.columns(2)
+        with dl1:
+            st.download_button(
+                t("download_pdf"),
+                pdf_bytes,
+                "RegiComp_Audit_Report.pdf",
+                "application/pdf",
+                width="stretch",
+            )
+        with dl2:
+            st.download_button(
+                t("download_summary_md"),
+                summary_md.encode("utf-8"),
+                "RegiComp_Final_Summary.md",
+                "text/markdown",
+                width="stretch",
+            )
 
 # --- Past Audits History ---
 st.markdown(f'<div class="rc-section-head">{t("history_head")}</div>', unsafe_allow_html=True)
@@ -1119,9 +1433,14 @@ else:
         risk_filter = st.multiselect(t("history_risk"), risk_options, default=risk_options)
 
     filtered_records = [
-        r for r in saved_records
+        r
+        for r in saved_records
         if (not risk_filter or str(r.get("risk_level", "")) in risk_filter)
-        and (not search_q or search_q in str(r.get("facility_name", "")).lower() or search_q in str(r.get("document_id", "")).lower())
+        and (
+            not search_q
+            or search_q in str(r.get("facility_name", "")).lower()
+            or search_q in str(r.get("document_id", "")).lower()
+        )
     ]
 
     if not filtered_records:
@@ -1134,7 +1453,9 @@ else:
                 "Document": r.get("document_id", ""),
                 "Risk": r.get("risk_level", ""),
                 "Peak RPN": r.get("rpn_score", 0),
-                "Score": f"{(r.get('summary_json') or {}).get('score', '-')}%" if (r.get("summary_json") or {}).get("score") is not None else "-",
+                "Score": f"{(r.get('summary_json') or {}).get('score', '-')}%"
+                if (r.get("summary_json") or {}).get("score") is not None
+                else "-",
             }
             for r in filtered_records
         ]

@@ -98,14 +98,6 @@ st.markdown(
         margin-right: 8px;
         animation: pulseDot 2s ease-in-out infinite;
     }
-    .rc-hud-tag {
-        padding: 3px 10px;
-        border-radius: 999px;
-        background: rgba(225, 29, 72, 0.16);
-        border: 1px solid rgba(251, 113, 133, 0.45);
-        color: #FDA4AF;
-        font-weight: 700;
-    }
 
     /* Futuristic Hero Card */
     .hero-card {
@@ -840,10 +832,9 @@ with st.sidebar:
 
 # --- Top HUD Bar ---
 st.markdown(
-    f'<div class="rc-hud-bar">'
-    f'<div><span class="rc-status-dot"></span><strong>REGICOMP // COMMAND CENTER</strong> • CDSCO REVISED SCHEDULE M (2023)</div>'
-    f'<div class="rc-hud-tag">ENGINE: {selected_model.upper()}</div>'
-    f'</div>',
+    '<div class="rc-hud-bar">'
+    '<div><span class="rc-status-dot"></span><strong>REGICOMP // COMMAND CENTER</strong> • CDSCO REVISED SCHEDULE M (2023)</div>'
+    '</div>',
     unsafe_allow_html=True,
 )
 

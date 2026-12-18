@@ -25,27 +25,13 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    @keyframes fadeSlideIn {
-        from {
-            opacity: 0;
-            transform: translateY(10px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-    @keyframes auraPulse {
+    @keyframes auraBreathing {
         0%, 100% {
-            box-shadow: 0 0 16px rgba(251, 113, 133, 0.28), 0 0 0 0 rgba(251, 113, 133, 0.22);
+            transform: scale(1);
         }
         50% {
-            box-shadow: 0 0 28px rgba(251, 113, 133, 0.52), 0 0 0 7px rgba(251, 113, 133, 0);
+            transform: scale(1.03);
         }
-    }
-    @keyframes pillSheen {
-        0% { background-position: -200% 0; }
-        100% { background-position: 200% 0; }
     }
     .stApp {
         background-color: #0D0A0C;
@@ -57,7 +43,6 @@ st.markdown(
     .hero-card {
         position: relative;
         overflow: hidden;
-        animation: fadeSlideIn 0.55s ease-out both;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -82,14 +67,7 @@ st.markdown(
     }
     .hero-pill {
         display: inline-block;
-        background: linear-gradient(
-            110deg,
-            rgba(251, 113, 133, 0.14) 35%,
-            rgba(253, 164, 175, 0.34) 50%,
-            rgba(251, 113, 133, 0.14) 65%
-        );
-        background-size: 220% 100%;
-        animation: pillSheen 4.5s linear infinite;
+        background: rgba(251, 113, 133, 0.16);
         border: 1px solid #FB7185;
         color: #FDA4AF;
         font-size: 11px;
@@ -107,14 +85,11 @@ st.markdown(
         overflow: hidden;
         border: 2px solid #FB7185;
         background: radial-gradient(circle, rgba(251,113,133,0.22) 0%, #120B0E 75%);
-        box-shadow: 0 0 24px rgba(251, 113, 133, 0.34);
+        box-shadow: 0 0 22px rgba(251, 113, 133, 0.34);
         padding: 0;
         align-self: center;
-        animation: auraPulse 3.2s ease-in-out infinite;
-        transition: transform 0.25s ease;
-    }
-    .hero-photo:hover {
-        transform: scale(1.05);
+        will-change: transform;
+        animation: auraBreathing 3.6s ease-in-out infinite;
     }
     .hero-photo img {
         width: 100%;
@@ -127,12 +102,11 @@ st.markdown(
         background: linear-gradient(180deg, #160F13 0%, #120B0E 100%) !important;
         border: 1.5px dashed rgba(251, 113, 133, 0.42) !important;
         border-radius: 14px !important;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     [data-testid="stFileUploaderDropzone"]:hover {
         border-color: #FB7185 !important;
-        box-shadow: 0 0 18px rgba(251, 113, 133, 0.18);
-        transform: translateY(-1px);
+        box-shadow: 0 0 16px rgba(251, 113, 133, 0.18);
     }
     .stTextArea textarea {
         background-color: #140D11 !important;
@@ -151,15 +125,11 @@ st.markdown(
         border-radius: 14px !important;
         font-weight: 700 !important;
         box-shadow: 0 10px 24px rgba(225, 29, 72, 0.34) !important;
-        transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        transition: box-shadow 0.2s ease, filter 0.2s ease;
     }
     .stButton > button[kind="primary"]:hover {
         filter: brightness(1.07);
-        box-shadow: 0 12px 30px rgba(251, 113, 133, 0.46) !important;
-        transform: translateY(-1px);
-    }
-    .stButton > button[kind="primary"]:active {
-        transform: scale(0.99);
+        box-shadow: 0 12px 28px rgba(251, 113, 133, 0.42) !important;
     }
     @media (max-width: 640px) {
         .hero-card {
@@ -182,7 +152,7 @@ st.markdown(
         }
     }
     @media (prefers-reduced-motion: reduce) {
-        .hero-card, .hero-pill, .hero-photo {
+        .hero-photo {
             animation: none !important;
             transition: none !important;
         }

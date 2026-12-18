@@ -34,6 +34,10 @@ st.markdown(
         0%, 100% { opacity: 1; transform: scale(1); }
         50% { opacity: 0.45; transform: scale(0.85); }
     }
+    @keyframes scanSweep {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(260%); }
+    }
     .stApp {
         background-color: #090608;
         background-image:
@@ -45,7 +49,7 @@ st.markdown(
         color: #FFF5F5;
     }
     .block-container {
-        padding-top: 1.1rem;
+        padding-top: 2.2rem;
         padding-bottom: 3rem;
         max-width: 1180px;
     }
@@ -95,13 +99,14 @@ st.markdown(
         position: relative;
         overflow: hidden;
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 22px;
+        gap: 20px;
         background: linear-gradient(135deg, rgba(24, 14, 20, 0.96) 0%, rgba(42, 14, 25, 0.94) 55%, rgba(15, 8, 12, 0.98) 100%);
         border: 1px solid rgba(251, 113, 133, 0.42);
         border-radius: 20px;
-        padding: 24px 28px;
+        padding: 22px 24px;
         margin-bottom: 16px;
         box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 245, 245, 0.08);
     }
@@ -116,8 +121,8 @@ st.markdown(
     }
     .hero-corner-tl, .hero-corner-br {
         position: absolute;
-        width: 18px;
-        height: 18px;
+        width: 16px;
+        height: 16px;
         pointer-events: none;
     }
     .hero-corner-tl {
@@ -133,7 +138,7 @@ st.markdown(
         border-right: 2px solid #FB7185;
     }
     .hero-copy {
-        flex: 1 1 auto;
+        flex: 1 1 320px;
         min-width: 0;
     }
     .hero-pill {
@@ -143,33 +148,38 @@ st.markdown(
         color: #FDA4AF;
         font-size: 10.5px;
         font-weight: 700;
-        letter-spacing: 0.1em;
+        letter-spacing: 0.08em;
         padding: 4px 12px;
         border-radius: 999px;
-        margin-bottom: 12px;
+        margin-bottom: 10px;
     }
     .hero-title {
         margin: 0;
-        font-size: 32px;
-        line-height: 1.16;
+        font-size: clamp(21px, 3.2vw, 32px);
+        line-height: 1.2;
         font-weight: 800;
+        word-break: normal;
+        overflow-wrap: break-word;
+        hyphens: none;
         background: linear-gradient(90deg, #FFFFFF 0%, #FFE4E6 55%, #FDA4AF 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }
     .hero-sub {
-        margin: 10px 0 0;
+        margin: 9px 0 0;
         color: #E2CECA;
-        font-size: 14px;
+        font-size: 13.5px;
         line-height: 1.5;
+        word-break: normal;
+        overflow-wrap: break-word;
     }
 
     /* Orbital Halo Badge */
     .hero-orbit-wrap {
         position: relative;
-        flex: 0 0 156px;
-        width: 156px;
-        height: 156px;
+        flex: 0 0 132px;
+        width: 132px;
+        height: 132px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -184,8 +194,8 @@ st.markdown(
         animation: haloSpin 18s linear infinite;
     }
     .hero-photo {
-        width: 136px;
-        height: 136px;
+        width: 114px;
+        height: 114px;
         border-radius: 999px;
         overflow: hidden;
         border: 2px solid #FB7185;
@@ -235,7 +245,7 @@ st.markdown(
         display: flex;
         align-items: center;
         gap: 8px;
-        font-size: 13px;
+        font-size: 12.5px;
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -248,6 +258,99 @@ st.markdown(
         border-radius: 16px;
         padding: 16px 20px;
         margin-bottom: 14px;
+    }
+
+    /* Futuristic Scan HUD Loader */
+    .rc-scan-hud {
+        position: relative;
+        overflow: hidden;
+        margin-top: 12px;
+        margin-bottom: 14px;
+        padding: 15px 18px;
+        border-radius: 15px;
+        background: linear-gradient(135deg, rgba(34, 13, 22, 0.96) 0%, rgba(16, 9, 13, 0.98) 100%);
+        border: 1px solid rgba(251, 113, 133, 0.55);
+        box-shadow: 0 0 28px rgba(225, 29, 72, 0.26), inset 0 1px 0 rgba(255, 245, 245, 0.1);
+    }
+    .rc-scan-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .rc-scan-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        color: #FFF5F5;
+    }
+    .rc-scan-ring {
+        width: 16px;
+        height: 16px;
+        border-radius: 999px;
+        border: 2.5px solid rgba(253, 164, 175, 0.25);
+        border-top-color: #FB7185;
+        animation: haloSpin 0.85s linear infinite;
+        flex-shrink: 0;
+    }
+    .rc-scan-model {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #FDA4AF;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: rgba(225, 29, 72, 0.22);
+        border: 1px solid rgba(251, 113, 133, 0.55);
+    }
+    .rc-scan-stages {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 10px;
+    }
+    .rc-scan-stage {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        padding: 3px 9px;
+        border-radius: 8px;
+        color: #E2CECA;
+        background: rgba(255, 245, 245, 0.05);
+        border: 1px solid rgba(251, 113, 133, 0.22);
+    }
+    .rc-scan-stage.active {
+        color: #FFF5F5;
+        background: rgba(225, 29, 72, 0.28);
+        border-color: #FB7185;
+    }
+    .rc-scan-track {
+        position: relative;
+        overflow: hidden;
+        height: 5px;
+        margin-top: 12px;
+        border-radius: 999px;
+        background: rgba(255, 245, 245, 0.08);
+    }
+    .rc-scan-sweep {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 45%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, transparent, #E11D48, #FB7185, #FDA4AF, transparent);
+        animation: scanSweep 1.6s ease-in-out infinite;
+    }
+    div[data-testid="stSpinner"] {
+        background: rgba(24, 13, 19, 0.9) !important;
+        border: 1px solid rgba(251, 113, 133, 0.35) !important;
+        border-radius: 12px !important;
+        padding: 10px 14px !important;
+        color: #FDA4AF !important;
     }
 
     /* Custom Neon Pillar Telemetry Grid */
@@ -275,7 +378,6 @@ st.markdown(
         font-size: 12.5px;
         font-weight: 700;
         color: #FFF5F5;
-        letter-spacing: 0.02em;
     }
     .rc-pillar-meta {
         display: flex;
@@ -324,19 +426,16 @@ st.markdown(
         height: 100%;
         border-radius: 999px;
         background: linear-gradient(90deg, #9F1239 0%, #E11D48 55%, #FB7185 100%);
-        box-shadow: 0 0 12px rgba(251, 113, 133, 0.55);
     }
     .rc-fill-warn {
         height: 100%;
         border-radius: 999px;
         background: linear-gradient(90deg, #B45309 0%, #F59E0B 65%, #FCD34D 100%);
-        box-shadow: 0 0 10px rgba(245, 158, 11, 0.42);
     }
     .rc-fill-ok {
         height: 100%;
         border-radius: 999px;
         background: linear-gradient(90deg, #047857 0%, #10B981 65%, #6EE7B7 100%);
-        box-shadow: 0 0 10px rgba(16, 185, 129, 0.42);
     }
 
     /* Finding Cards */
@@ -347,7 +446,6 @@ st.markdown(
         border-radius: 14px;
         padding: 15px 18px;
         margin-bottom: 12px;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
     }
     .rc-badge-crit, .rc-badge-med, .rc-badge-low {
         display: inline-block;
@@ -355,7 +453,6 @@ st.markdown(
         border-radius: 999px;
         font-size: 10.5px;
         font-weight: 700;
-        letter-spacing: 0.05em;
     }
     .rc-badge-crit {
         background: rgba(225, 29, 72, 0.24);
@@ -378,22 +475,12 @@ st.markdown(
         background: linear-gradient(180deg, #191016 0%, #120B0E 100%) !important;
         border: 1.5px dashed rgba(251, 113, 133, 0.48) !important;
         border-radius: 14px !important;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    [data-testid="stFileUploaderDropzone"]:hover {
-        border-color: #FB7185 !important;
-        box-shadow: 0 0 18px rgba(251, 113, 133, 0.22);
     }
     .stTextArea textarea {
         background-color: #130B10 !important;
         border: 1px solid rgba(251, 113, 133, 0.28) !important;
         border-radius: 14px !important;
         color: #FFF5F5 !important;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .stTextArea textarea:focus {
-        border-color: #FB7185 !important;
-        box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.26) !important;
     }
     .stButton > button {
         border-radius: 12px !important;
@@ -401,11 +488,6 @@ st.markdown(
         background: rgba(28, 17, 23, 0.9) !important;
         color: #FFF5F5 !important;
         font-weight: 600 !important;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .stButton > button:hover {
-        border-color: #FB7185 !important;
-        box-shadow: 0 0 14px rgba(251, 113, 133, 0.24) !important;
     }
     .stButton > button[kind="primary"] {
         background: linear-gradient(135deg, #BE123C 0%, #E11D48 52%, #FB7185 100%) !important;
@@ -413,45 +495,38 @@ st.markdown(
         border: 1px solid rgba(255, 245, 245, 0.22) !important;
         border-radius: 14px !important;
         font-weight: 700 !important;
-        letter-spacing: 0.04em !important;
         padding: 0.72rem 1.2rem !important;
-        box-shadow: 0 12px 28px rgba(225, 29, 72, 0.42) !important;
-    }
-    .stButton > button[kind="primary"]:hover {
-        filter: brightness(1.08);
-        box-shadow: 0 14px 34px rgba(251, 113, 133, 0.54) !important;
     }
     div[data-testid="stMetric"] {
         background: linear-gradient(180deg, #1B1117 0%, #130B10 100%);
         border: 1px solid rgba(251, 113, 133, 0.28);
         border-radius: 14px;
         padding: 14px 16px;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
     }
 
     @media (max-width: 768px) {
         .hero-card {
+            flex-direction: column-reverse;
+            align-items: flex-start;
             padding: 18px;
             gap: 14px;
         }
-        .hero-title {
-            font-size: 22px;
-        }
         .hero-orbit-wrap {
-            flex: 0 0 124px;
-            width: 124px;
-            height: 124px;
+            flex: 0 0 104px;
+            width: 104px;
+            height: 104px;
+            align-self: center;
         }
         .hero-photo {
-            width: 108px;
-            height: 108px;
+            width: 88px;
+            height: 88px;
         }
         .rc-strip, .rc-pillar-grid {
             grid-template-columns: 1fr;
         }
     }
     @media (prefers-reduced-motion: reduce) {
-        .hero-orbit-ring, .rc-status-dot {
+        .hero-orbit-ring, .rc-status-dot, .rc-scan-ring, .rc-scan-sweep {
             animation: none !important;
         }
     }
@@ -589,6 +664,24 @@ def estimate_sop_signals(text: str) -> dict:
     return {"words": words, "signal": signal}
 
 
+def render_scan_hud(model_name: str, sop_label: str) -> str:
+    return (
+        f'<div class="rc-scan-hud">'
+        f'<div class="rc-scan-top">'
+        f'<div class="rc-scan-title"><span class="rc-scan-ring"></span><span>NEURAL GMP AUDIT IN PROGRESS</span></div>'
+        f'<span class="rc-scan-model">{model_name.upper()}</span>'
+        f'</div>'
+        f'<div style="font-size:12px;color:#E2CECA;margin-top:6px;">Evaluating <strong>{sop_label}</strong> against Revised Schedule M (2023) &amp; ICH Q9...</div>'
+        f'<div class="rc-scan-stages">'
+        f'<span class="rc-scan-stage active">01 PARSING SOP</span>'
+        f'<span class="rc-scan-stage active">02 ICH Q9 RPN</span>'
+        f'<span class="rc-scan-stage">03 CAPA MATRIX</span>'
+        f'</div>'
+        f'<div class="rc-scan-track"><div class="rc-scan-sweep"></div></div>'
+        f'</div>'
+    )
+
+
 def render_pillar_meters(pillar_map: dict) -> None:
     cards = []
     for label, raw_score in pillar_map.items():
@@ -600,20 +693,15 @@ def render_pillar_meters(pillar_map: dict) -> None:
         else:
             tag_cls, tag_txt, fill_cls = "rc-tag-ok", "READY", "rc-fill-ok"
         cards.append(
-            f"""
-            <div class="rc-pillar-card">
-                <div class="rc-pillar-top">
-                    <span class="rc-pillar-name">{label}</span>
-                    <span class="rc-pillar-meta">
-                        <span class="{tag_cls}">{tag_txt}</span>
-                        <span class="rc-pillar-score">{score}/100</span>
-                    </span>
-                </div>
-                <div class="rc-track">
-                    <div class="{fill_cls}" style="width: {score}%;"></div>
-                </div>
-            </div>
-            """
+            f'<div class="rc-pillar-card">'
+            f'<div class="rc-pillar-top">'
+            f'<span class="rc-pillar-name">{label}</span>'
+            f'<span class="rc-pillar-meta">'
+            f'<span class="{tag_cls}">{tag_txt}</span>'
+            f'<span class="rc-pillar-score">{score}/100</span>'
+            f'</span></div>'
+            f'<div class="rc-track"><div class="{fill_cls}" style="width: {score}%;"></div></div>'
+            f'</div>'
         )
     st.markdown(f'<div class="rc-pillar-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
 
@@ -826,69 +914,47 @@ with st.sidebar:
 
 # --- Top Futuristic HUD Bar ---
 st.markdown(
-    f"""
-    <div class="rc-hud-bar">
-        <div><span class="rc-status-dot"></span><strong>REGICOMP // COMMAND CENTER</strong> • CDSCO REVISED SCHEDULE M (2023)</div>
-        <div class="rc-hud-tag">ENGINE: {selected_model.upper()}</div>
-    </div>
-    """,
+    f'<div class="rc-hud-bar">'
+    f'<div><span class="rc-status-dot"></span><strong>REGICOMP // COMMAND CENTER</strong> • CDSCO REVISED SCHEDULE M (2023)</div>'
+    f'<div class="rc-hud-tag">ENGINE: {selected_model.upper()}</div>'
+    f'</div>',
     unsafe_allow_html=True,
 )
 
 # --- Main Hero Card with Orbital Badge ---
 hero_img_uri = load_hero_image_data_uri("images_1.jpg")
 hero_photo_html = (
-    f"""
-    <div class="hero-orbit-wrap">
-        <div class="hero-orbit-ring"></div>
-        <div class="hero-photo"><img src="{hero_img_uri}" alt="RegiComp Audit Emblem" /></div>
-    </div>
-    """
+    f'<div class="hero-orbit-wrap">'
+    f'<div class="hero-orbit-ring"></div>'
+    f'<div class="hero-photo"><img src="{hero_img_uri}" alt="RegiComp Audit Emblem" /></div>'
+    f'</div>'
     if hero_img_uri
     else ""
 )
 
 st.markdown(
-    f"""
-    <div class="hero-card">
-        <div class="hero-corner-tl"></div>
-        <div class="hero-corner-br"></div>
-        <div class="hero-copy">
-            <div class="hero-pill">AUTONOMOUS GMP INTELLIGENCE • ICH Q9 &amp; ALCOA+</div>
-            <h1 class="hero-title">RegiComp — Pharmaceutical Compliance Suite</h1>
-            <p class="hero-sub">
-                AI-driven Schedule M gap detection, RPN risk telemetry, 6-pillar radar analytics &amp; boardroom-ready PDF/CSV audit exports.
-            </p>
-        </div>
-        {hero_photo_html}
-    </div>
-    """,
+    f'<div class="hero-card">'
+    f'<div class="hero-corner-tl"></div>'
+    f'<div class="hero-corner-br"></div>'
+    f'<div class="hero-copy">'
+    f'<div class="hero-pill">AUTONOMOUS GMP INTELLIGENCE • ICH Q9 &amp; ALCOA+</div>'
+    f'<h1 class="hero-title">RegiComp — Pharmaceutical Compliance Suite</h1>'
+    f'<p class="hero-sub">AI-driven Schedule M gap detection, RPN risk telemetry, 6-pillar radar analytics &amp; boardroom-ready PDF/CSV audit exports.</p>'
+    f'</div>'
+    f'{hero_photo_html}'
+    f'</div>',
     unsafe_allow_html=True,
 )
 
 # --- Live Telemetry Strip ---
 signals = estimate_sop_signals(st.session_state.sop_text)
 st.markdown(
-    f"""
-    <div class="rc-strip">
-        <div class="rc-chip">
-            <div class="rc-chip-label">Facility</div>
-            <div class="rc-chip-val">{facility_name}</div>
-        </div>
-        <div class="rc-chip">
-            <div class="rc-chip-label">Document ID</div>
-            <div class="rc-chip-val">{sop_no}</div>
-        </div>
-        <div class="rc-chip">
-            <div class="rc-chip-label">Draft Length</div>
-            <div class="rc-chip-val">{signals["words"]} words</div>
-        </div>
-        <div class="rc-chip">
-            <div class="rc-chip-label">Pre-Scan Signal</div>
-            <div class="rc-chip-val">{signals["signal"]}</div>
-        </div>
-    </div>
-    """,
+    f'<div class="rc-strip">'
+    f'<div class="rc-chip"><div class="rc-chip-label">Facility</div><div class="rc-chip-val">{facility_name}</div></div>'
+    f'<div class="rc-chip"><div class="rc-chip-label">Document ID</div><div class="rc-chip-val">{sop_no}</div></div>'
+    f'<div class="rc-chip"><div class="rc-chip-label">Draft Length</div><div class="rc-chip-val">{signals["words"]} words</div></div>'
+    f'<div class="rc-chip"><div class="rc-chip-label">Pre-Scan Signal</div><div class="rc-chip-val">{signals["signal"]}</div></div>'
+    f'</div>',
     unsafe_allow_html=True,
 )
 
@@ -938,18 +1004,21 @@ if st.button("🚀 INITIATE AI COMPLIANCE SCAN", type="primary", use_container_w
     elif not sop_text_input.strip():
         st.warning("Scan launch karne ke liye SOP / Document text enter karein ya PDF upload karein.")
     else:
-        with st.spinner(f"Running {selected_model} Revised Schedule M & ICH Q9 telemetry audit..."):
-            try:
-                st.session_state.last_report = run_compliance_scan(
-                    api_key=resolved_key,
-                    model_name=selected_model,
-                    facility_name=facility_name,
-                    sop_no=sop_no,
-                    scope=scope,
-                    document_text=sop_text_input,
-                )
-            except Exception as exc:
-                st.error(f"Error aaya: {exc}")
+        status_slot = st.empty()
+        status_slot.markdown(render_scan_hud(selected_model, sop_no), unsafe_allow_html=True)
+        try:
+            st.session_state.last_report = run_compliance_scan(
+                api_key=resolved_key,
+                model_name=selected_model,
+                facility_name=facility_name,
+                sop_no=sop_no,
+                scope=scope,
+                document_text=sop_text_input,
+            )
+        except Exception as exc:
+            st.error(f"Error aaya: {exc}")
+        finally:
+            status_slot.empty()
 
 # --- Audit Results Console ---
 report: ComplianceReport | None = st.session_state.last_report
@@ -1042,19 +1111,15 @@ if report is not None:
                 else:
                     badge_cls, tier_txt = "rc-badge-low", "LOW RPN"
                 st.markdown(
-                    f"""
-                    <div class="rc-finding-card">
-                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                            <strong>#{idx} • {gap.clause_ref}</strong>
-                            <span class="{badge_cls}">{tier_txt}: {rpn}</span>
-                        </div>
-                        <div style="font-size:12px;color:#CBB5B0;margin-top:4px;">
-                            S: {gap.severity} × O: {gap.occurrence} × D: {gap.detection}
-                        </div>
-                        <p style="margin:8px 0 6px;color:#FFF5F5;"><strong>Gap:</strong> {gap.observation}</p>
-                        <p style="margin:0;color:#FDA4AF;"><strong>CAPA:</strong> {gap.capa_recommendation}</p>
-                    </div>
-                    """,
+                    f'<div class="rc-finding-card">'
+                    f'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
+                    f'<strong>#{idx} • {gap.clause_ref}</strong>'
+                    f'<span class="{badge_cls}">{tier_txt}: {rpn}</span>'
+                    f'</div>'
+                    f'<div style="font-size:12px;color:#CBB5B0;margin-top:4px;">S: {gap.severity} × O: {gap.occurrence} × D: {gap.detection}</div>'
+                    f'<p style="margin:8px 0 6px;color:#FFF5F5;"><strong>Gap:</strong> {gap.observation}</p>'
+                    f'<p style="margin:0;color:#FDA4AF;"><strong>CAPA:</strong> {gap.capa_recommendation}</p>'
+                    f'</div>',
                     unsafe_allow_html=True,
                 )
         else:
